@@ -478,7 +478,7 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 .notify[open]>summary{box-shadow:none;outline:2px solid var(--wall);outline-offset:-2px;background:transparent;color:var(--wall)}
 .notify form{display:grid;gap:10px;background:var(--wall);color:var(--chalk);padding:16px;text-align:left;width:100%}
 .notify label{display:grid;gap:4px;font:700 .8rem/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--smoke)}
-.notify input[type=text],.notify input[type=email]{font:400 1rem var(--text);padding:11px 12px;border:2px solid #3a342e;background:#1d1b18;color:var(--chalk);width:100%}
+.notify input[type=text],.notify input[type=email],.notify input[type=tel]{font:400 1rem var(--text);padding:11px 12px;border:2px solid #3a342e;background:#1d1b18;color:var(--chalk);width:100%}
 .notify input:focus-visible{outline:2px solid var(--uv);outline-offset:1px}
 .notify .tick{display:flex;gap:10px;align-items:flex-start;font:400 .9rem/1.35 var(--text);letter-spacing:0;text-transform:none;color:var(--chalk)}
 .notify .tick input{margin-top:3px;width:18px;height:18px;accent-color:var(--uv);flex:none}
@@ -501,13 +501,13 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
       <details class="notify" id="notify">
         <summary>Tell me when the stock drops</summary>
         <form id="notify-form" novalidate>
-          <label for="nf-name">First name (optional)<input id="nf-name" name="name" type="text" autocomplete="given-name"></label>
-          <label for="nf-email">Email<input id="nf-email" name="email" type="email" autocomplete="email" required></label>
-          <label class="tick" for="nf-ok"><input id="nf-ok" name="consent" type="checkbox" required><span>Email me when the stock update goes live, and about future drops and markets. Unsubscribe any time.</span></label>
+                    <label for="nf-email">Email<input id="nf-email" name="email" type="email" autocomplete="email" required></label>
+          <label for="nf-phone">Mobile number<input id="nf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+          <label class="tick" for="nf-ok"><input id="nf-ok" name="consent" type="checkbox" required><span>I agree to Mancave Industries sending me marketing by email and text message about new stock, drops and markets. I can unsubscribe at any time.</span></label>
           <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
           <button type="submit" id="nf-go">Keep me posted</button>
           <p class="msg" id="nf-msg" role="status"></p>
-          <p class="small">We only use your email for Mancave Industries updates. We never share it.</p>
+          <p class="small">We only use your details for Mancave Industries updates. We never share them.</p>
         </form>
       </details>
     </div>
@@ -903,7 +903,7 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
       <a href="mailto:mancaveman@icloud.com">mancaveman@icloud.com</a>
       <a href="#delivery">Delivery &amp; returns</a>
       <a href="https://mci-app-shelf.pages.dev/">App Shelf</a>
-      <div class="socials-row"><a href="https://www.instagram.com/mancave_industries/" target="_blank" rel="noopener" aria-label="Instagram" data-social="instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.facebook.com/share/19oAh777ft/" target="_blank" rel="noopener" aria-label="Facebook" data-social="facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8.2h2.8l.4-3.3h-3.2V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.4v3.3h2.8v8.2z"/></svg></a><a href="https://www.tiktok.com/@grimbo.mid" target="_blank" rel="noopener" aria-label="TikTok" data-social="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2.5c.3 2.4 1.7 3.9 4 4.1v3.1a7.3 7.3 0 0 1-3.9-1.2v6.6a6.1 6.1 0 1 1-6.1-6.1c.3 0 .7 0 1 .1v3.3a2.9 2.9 0 1 0 2 2.7V2.5z"/></svg></a><a href="https://chat.whatsapp.com/D1dXSgiQrRbLCW6V4VGcRB?s=cl&p=i&iam=2" target="_blank" rel="noopener" aria-label="WhatsApp group" data-social="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path fill="currentColor" d="M8.6 7.8c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.5 2 2.6 2.6.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .6-.2 1.2-.7 1.5-.6.4-1.4.5-2.1.3-2.6-.8-4.6-2.8-5.4-5.4-.2-.8-.1-1.6.3-2.2z"/></svg></a></div>
+      <div class="socials-row"><a href="https://www.instagram.com/mancave_industries/" target="_blank" rel="noopener" aria-label="Instagram" data-social="instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a><a href="https://www.facebook.com/share/19oAh777ft/" target="_blank" rel="noopener" aria-label="Facebook" data-social="facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8.2h2.8l.4-3.3h-3.2V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.4v3.3h2.8v8.2z"/></svg></a><a href="https://www.tiktok.com/@grimbo.mid" target="_blank" rel="noopener" aria-label="TikTok" data-social="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2.5c.3 2.4 1.7 3.9 4 4.1v3.1a7.3 7.3 0 0 1-3.9-1.2v6.6a6.1 6.1 0 1 1-6.1-6.1c.3 0 .7 0 1 .1v3.3a2.9 2.9 0 1 0 2 2.7V2.5z"/></svg></a></div>
       <span>© Mancave Industries</span>
       <span>Not affiliated with or endorsed by any brewery or drinks brand.</span>
     </div>
@@ -1008,18 +1008,19 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
   function say(t){msg.textContent=t;}
   f.addEventListener('submit',function(e){
     e.preventDefault();
-    var email=f.email.value.trim(),name=f.name.value.trim();
+    var email=f.email.value.trim(),phone=f.phone.value.trim();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Check your email address.');f.email.focus();return;}
-    if(!f.consent.checked){say('Tick the box so we can email you.');return;}
+    if(phone.replace(/\D/g,'').length<10){say('Check your mobile number.');f.phone.focus();return;}
+    if(!f.consent.checked){say('Tick the box so we can keep you posted.');return;}
     if(f._honey.value)return;
     go.disabled=true;say('Sending\u2026');
     fetch('https://formsubmit.co/ajax/cc8d7ed91442b25791f61c93d5bf3061',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
-      body:JSON.stringify({name:name||'(not given)',email:email,consent:'Yes: stock update and future drops',source:'mancaveindustries.store',_subject:'MCI: stock update sign-up',_template:'table',_captcha:'false'})})
+      body:JSON.stringify({email:email,phone:phone,consent:'Yes: marketing by email and text',source:'mancaveindustries.store (stock drop)',_subject:'MCI: mailing list sign-up',_template:'table',_captcha:'false'})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'failed');});})
     .then(function(){f.reset();say('You\u2019re on the list. We\u2019ll email you when the stock goes up.');
       try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'signup-stock',title:'Signed up: stock update',event:true});}catch(x){}})
     .catch(function(){
-      var a=document.createElement('a');a.href='mailto:'+TO+'?subject='+encodeURIComponent('Keep me posted')+'&body='+encodeURIComponent('Please email me when the stock update goes live.\n\n'+(name?name+'\n':'')+email);
+      var a=document.createElement('a');a.href='mailto:'+TO+'?subject='+encodeURIComponent('Keep me posted')+'&body='+encodeURIComponent('Please add me to the Mancave Industries mailing list (email and text).\n\n'+email+'\n'+phone);
       a.textContent='email us instead';msg.textContent='That didn\u2019t go through. Please ';msg.appendChild(a);msg.appendChild(document.createTextNode(' and we\u2019ll add you.'));})
     .then(function(){go.disabled=false;});
   });
