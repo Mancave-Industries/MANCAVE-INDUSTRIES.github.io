@@ -446,12 +446,18 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 .tag.held:hover{--tag:#3a342e;color:var(--paper)}
 .card .buy.tag.held:hover{background:#3a342e}
 
-/* festival banner: shows until the end of 28 Nov */
-.find-us{background:var(--uv);color:var(--wall);padding-block:clamp(22px,4vw,40px);border-bottom:4px solid var(--wall)}
-.find-us .wrap{display:grid;justify-items:center;gap:clamp(10px,1.6vw,16px);text-align:center}
-.find-us b{font:900 clamp(2.6rem,9vw,6rem)/.88 var(--stencil);text-transform:uppercase;letter-spacing:.01em;text-wrap:balance}
-.find-us span{font:700 clamp(1.05rem,2.6vw,1.6rem)/1.2 var(--label);letter-spacing:.12em;text-transform:uppercase;text-wrap:balance}
-.find-us .off{background:var(--wall);color:var(--chalk);padding:.45em .7em .3em;font:900 clamp(1.7rem,5.4vw,3.2rem)/1 var(--stencil);letter-spacing:.02em;transform:rotate(-2deg);box-shadow:6px 6px 0 var(--red)}
+/* thank-you message + next market */
+.thanks{background:var(--uv);color:var(--wall);padding-block:clamp(26px,4vw,48px);border-bottom:4px solid var(--wall)}
+.thanks .wrap{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.thanks video{display:block;height:min(62vh,560px);width:auto;max-width:100%;aspect-ratio:9/16;background:var(--wall);box-shadow:8px 8px 0 var(--wall)}
+.thanks .txt{display:grid;gap:clamp(12px,1.8vw,18px);justify-items:start;min-width:0}
+.thanks h2{font:900 clamp(2.8rem,8vw,5.6rem)/.86 var(--stencil);text-transform:uppercase;color:var(--wall)}
+.thanks p{font-size:clamp(1.05rem,1.8vw,1.25rem);max-width:40ch;color:var(--wall)}
+.thanks .next{background:var(--wall);color:var(--chalk);padding:.5em .8em .4em;transform:rotate(-1.5deg);box-shadow:6px 6px 0 var(--red);display:grid;gap:6px}
+.thanks .next b{font:900 clamp(1.6rem,4.4vw,2.6rem)/.95 var(--stencil);text-transform:uppercase}
+.thanks .next span{font:700 clamp(.95rem,2vw,1.15rem)/1.2 var(--label);letter-spacing:.12em;text-transform:uppercase;color:var(--uv)}
+.thanks .stock-note{font:700 .95rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase}
+@media (max-width:760px){.thanks .wrap{grid-template-columns:1fr;justify-items:center;text-align:center}.thanks .txt{justify-items:center}.thanks video{height:auto;width:min(78%,300px)}.thanks .txt{order:-1}}
 
 /* follow us: nav button + footer icons */
 .follow-btn{display:inline-flex;align-items:center;gap:8px;background:var(--uv);color:var(--wall);text-decoration:none;padding:11px 16px 9px;font:700 .9rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;box-shadow:4px 4px 0 var(--red);transition:transform .15s ease}
@@ -466,10 +472,18 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 </style>
 </head>
 <body>
-<aside class="find-us" aria-label="Festival stall">
-  <div class="wrap"><b>Come and find us</b><span>Sat 28 Nov · High St, outside the Walton Village</span><span class="off">Present your token for £5 off</span></div>
-</aside>
-<script>(function(){if(Date.now()>Date.parse('2026-11-29T00:00:00Z')){var b=document.querySelector('.find-us');if(b)b.hidden=true;}})();</script>
+<section class="thanks" aria-labelledby="thanks-title">
+  <div class="wrap">
+    <video src="assets/thanks-walton.mp4" poster="assets/thanks-walton.webp" controls playsinline preload="metadata" aria-label="A thank-you message from Mark at Mancave Industries"></video>
+    <div class="txt">
+      <h2 id="thanks-title">Thank you, Walton</h2>
+      <p>To everyone who came to the stall at the Festival of Light, picked up a QR code and found us here: cheers.</p>
+      <div class="next" id="next-market"><span>Next market · Today 3pm&ndash;6:30pm</span><b>Christmas on Plough Green, Old Malden</b></div>
+      <p class="stock-note">Stock update on the site after the market</p>
+    </div>
+  </div>
+</section>
+<script>(function(){if(Date.now()>Date.parse('2026-11-29T18:30:00Z')){var n=document.getElementById('next-market');if(n)n.hidden=true;}})();</script>
 <div class="wrap">
   <nav class="nav" aria-label="Main">
     <a class="brand" href="#" aria-label="Mancave Industries home"><span class="seal seal-nav" aria-hidden="true"></span><span class="brand-name">Mancave Industries</span></a>
@@ -487,27 +501,26 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 <section id="events" class="promo" aria-labelledby="promo-title">
   <div class="wrap">
     <div class="promo-top">
-      <div class="soon label"><span class="g" aria-hidden="true"></span> Live 28 Nov</div>
+      <div class="soon label"><span class="g" aria-hidden="true"></span> Today 3&ndash;6:30pm</div>
       <h2 id="promo-title" class="socks">Don&rsquo;t buy him <span class="r">socks</span> this Christmas.</h2>
       <div class="promo-copy">
         <p class="buy">Buy him a ManGrenade.</p>
-        <p class="at">Mancave Industries at the Walton-on-Thames Festival of Light</p>
+        <p class="at">Mancave Industries at Christmas on Plough Green, Old Malden</p>
         <div class="ctas"><a class="btn primary" href="#stock"><span class="g" aria-hidden="true"></span> See the ManGrenades</a></div>
       </div>
       <figure class="promo-shot"><img src="assets/uv-shelf.webp" width="1800" height="1350" alt="Five ManGrenades on the shed shelf, their grenade stencils glowing red and green under a blacklight"></figure>
     </div>
-    <details class="promo-more"><summary class="label">Festival details and posters</summary>
+    <details class="promo-more"><summary class="label">Market details and posters</summary>
     <div class="event">
       <div class="what">
-        <p class="where">11am to 7pm · High St, outside the Walton Village, Walton-on-Thames KT12 1GH</p>
-        <p>Our first stall. Come and see them lit.</p>
+        <p class="where">Sunday 29 November · 3pm to 6:30pm · Plough Green, Old Malden</p>
+        <p>Our second market. Come and see them lit.</p>
         <ul class="expect">
           <li><span class="g" aria-hidden="true"></span><span>Every ManGrenade, lit</span></li>
           <li><span class="g" aria-hidden="true"></span><span>Originals from the shed wall</span></li>
           <li><span class="g" aria-hidden="true"></span><span>Bring a can: commissions on the day</span></li>
           <li><span class="g" aria-hidden="true"></span><span>Card, phone or cash</span></li>
         </ul>
-        <div class="ctas"><a class="btn ghost" href="https://lovewalton.co.uk/event/waltons-christmas-festival-of-light-2026/" target="_blank" rel="noopener">Festival details</a></div>
       </div>
     </div>
     <div class="posters">
@@ -809,7 +822,7 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
   <div class="wrap">
     <div class="head">
       <h2>No small print ambush.</h2>
-      <p>UK post is £7.50. Collection is free at the Walton-on-Thames Festival of Light stall on 28 November.</p>
+      <p>UK post is £7.50. Collection is free at our market stalls.</p>
     </div>
     <details class="small-print"><summary class="label">Delivery, returns and refunds in full</summary>
     <div class="tiers">
@@ -951,7 +964,7 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
   var sel=HOLD_ALL?'a.buy':'[data-hold] a.buy';
   document.querySelectorAll(sel).forEach(function(a){
     var s=document.createElement('span');s.className=a.className+' held';s.textContent=LABEL;
-    s.setAttribute('title','At the Walton-on-Thames stall on 28 Nov. Online from 29 Nov.');
+    s.setAttribute('title','Online from 29 Nov.');
     a.replaceWith(s);
   });
 })();
