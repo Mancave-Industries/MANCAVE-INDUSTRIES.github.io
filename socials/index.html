@@ -43,6 +43,26 @@ h1 span{color:var(--uv)}
 .links small{display:block;font:700 .85rem/1.2 var(--label);letter-spacing:.14em;text-transform:uppercase;opacity:.8;margin-top:4px}
 .back{font:700 .85rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;color:var(--smoke)}
 .back:hover{color:var(--uv)}
+.links .join-btn{display:flex;align-items:center;gap:18px;padding:18px 22px;width:100%;text-align:left;cursor:pointer;font:inherit;border:0;background:var(--wall-2);color:var(--chalk);outline:2px solid var(--chalk);outline-offset:-2px;box-shadow:6px 6px 0 var(--red);transition:transform .15s ease}
+.links .join-btn:hover{transform:translate(-2px,-2px)}
+.links .join-btn:focus-visible{outline:3px solid var(--uv);outline-offset:4px}
+dialog.join{width:min(92vw,460px);max-height:90vh;overflow:auto;padding:0;border:0;background:var(--wall);color:var(--chalk);box-shadow:8px 8px 0 var(--uv)}
+dialog.join::backdrop{background:rgba(10,8,8,.78)}
+.join form{display:grid;gap:12px;padding:22px 20px 20px;text-align:left}
+.join h2{font:900 2.2rem/.9 var(--stencil);text-transform:uppercase;margin:0 0 4px}
+.join h2 span{color:var(--uv)}
+.join label{display:grid;gap:5px;font:700 .8rem/1 var(--label);letter-spacing:.14em;text-transform:uppercase;color:var(--smoke)}
+.join input[type=email],.join input[type=tel]{font:400 1.05rem var(--text);padding:12px;border:2px solid #3a342e;background:#1d1b18;color:var(--chalk);width:100%}
+.join input:focus-visible{outline:2px solid var(--uv);outline-offset:1px}
+.join .tick{display:flex;gap:10px;align-items:flex-start;font:400 .9rem/1.4 var(--text);letter-spacing:0;text-transform:none;color:var(--chalk)}
+.join .tick input{margin-top:3px;width:20px;height:20px;accent-color:var(--uv);flex:none}
+.join .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.join .go{background:var(--uv);color:var(--wall);border:0;padding:13px 20px 11px;font:700 1rem/1 var(--label);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;box-shadow:4px 4px 0 var(--red)}
+.join .go:disabled{opacity:.6;cursor:wait}
+.join .x{background:none;border:0;color:var(--smoke);font:700 .85rem/1 var(--label);letter-spacing:.16em;text-transform:uppercase;cursor:pointer;text-decoration:underline}
+.join .msg{font:600 1rem/1.4 var(--text);min-height:1.2em;margin:0}
+.join .msg a{color:var(--uv)}
+.join .small{font-size:.8rem;color:var(--smoke);margin:0}
 @media (prefers-reduced-motion:reduce){.links a{transition:none}}
 </style>
 </head>
@@ -55,14 +75,58 @@ h1 span{color:var(--uv)}
     <a href="https://www.instagram.com/mancave_industries/" target="_blank" rel="noopener" data-social="instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg><span><b>Instagram</b><small>@mancave_industries</small></span></a>
     <a href="https://www.facebook.com/share/19oAh777ft/" target="_blank" rel="noopener" data-social="facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.6 21.5v-8.2h2.8l.4-3.3h-3.2V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.4v3.3h2.8v8.2z"/></svg><span><b>Facebook</b><small>Mancave Industries</small></span></a>
     <a href="https://www.tiktok.com/@grimbo.mid" target="_blank" rel="noopener" data-social="tiktok"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 2.5c.3 2.4 1.7 3.9 4 4.1v3.1a7.3 7.3 0 0 1-3.9-1.2v6.6a6.1 6.1 0 1 1-6.1-6.1c.3 0 .7 0 1 .1v3.3a2.9 2.9 0 1 0 2 2.7V2.5z"/></svg><span><b>TikTok</b><small>@grimbo.mid</small></span></a>
-    <a href="https://chat.whatsapp.com/LKLKwTk0q6C1j6Av7OESRg" target="_blank" rel="noopener" data-social="whatsapp"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path fill="currentColor" d="M8.6 7.8c.2-.4.5-.4.8-.4h.5c.2 0 .4.1.5.4l.7 1.7c.1.2 0 .5-.1.6l-.5.6c-.1.1-.1.3 0 .5.6 1.1 1.5 2 2.6 2.6.2.1.4.1.5 0l.6-.7c.2-.2.4-.2.6-.1l1.7.8c.2.1.3.3.3.5 0 .6-.2 1.2-.7 1.5-.6.4-1.4.5-2.1.3-2.6-.8-4.6-2.8-5.4-5.4-.2-.8-.1-1.6.3-2.2z"/></svg><span><b>WhatsApp</b><small>Join the crew chat</small></span></a>
+    <button type="button" class="join-btn" id="join-open" data-social="mailing-list"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 6.5 12 13l8.5-6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span><b>Mailing list</b><small>Join for new stock and drops</small></span></button>
   </nav>
   <a class="back" href="/">See the ManGrenades &rarr;</a>
 </main>
+<dialog class="join" id="join" aria-labelledby="join-title">
+  <form id="join-form" novalidate>
+    <h2 id="join-title">Join the <span>mailing list</span></h2>
+    <label for="jf-email">Email<input id="jf-email" name="email" type="email" autocomplete="email" required></label>
+    <label for="jf-phone">Mobile number<input id="jf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+    <label class="tick" for="jf-ok"><input id="jf-ok" name="consent" type="checkbox" required><span>I agree to Mancave Industries sending me marketing by email and text message about new stock, drops and markets. I can unsubscribe at any time.</span></label>
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+    <div class="row"><button type="submit" class="go" id="jf-go">Join</button><button type="button" class="x" id="join-close">Close</button></div>
+    <p class="msg" id="jf-msg" role="status"></p>
+    <p class="small">We only use your details for Mancave Industries updates. We never share them.</p>
+  </form>
+</dialog>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cb5dec2893e44482a5de363481052356"}'></script><!-- End Cloudflare Web Analytics -->
 <script data-goatcounter="https://mancave.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 <script>
 document.addEventListener('click',function(e){var a=e.target.closest('[data-social]');if(!a)return;try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'follow-'+a.getAttribute('data-social'),title:'Follow: '+a.getAttribute('data-social'),event:true});}catch(x){}},true);
+</script>
+<script>
+/* mailing list pop-up: email + mobile + consent, sent to the shop inbox via FormSubmit */
+(function(){
+  var d=document.getElementById('join'),open=document.getElementById('join-open'),f=document.getElementById('join-form');
+  var msg=document.getElementById('jf-msg'),go=document.getElementById('jf-go');
+  function show(){if(d.showModal){d.showModal();}else{d.setAttribute('open','');}document.getElementById('jf-email').focus();}
+  function hide(){if(d.close)d.close();else d.removeAttribute('open');}
+  open.addEventListener('click',show);
+  document.getElementById('join-close').addEventListener('click',hide);
+  d.addEventListener('click',function(e){if(e.target===d)hide();});
+  if(location.hash==='#join')show();
+  function say(t){msg.textContent=t;}
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=f.email.value.trim(),phone=f.phone.value.trim();
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){say('Check your email address.');f.email.focus();return;}
+    if(phone.replace(/\D/g,'').length<10){say('Check your mobile number.');f.phone.focus();return;}
+    if(!f.consent.checked){say('Tick the box so we can keep you posted.');return;}
+    if(f._honey.value)return;
+    go.disabled=true;say('Sending\u2026');
+    fetch('https://formsubmit.co/ajax/cc8d7ed91442b25791f61c93d5bf3061',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+      body:JSON.stringify({email:email,phone:phone,consent:'Yes: marketing by email and text',source:'mancaveindustries.store/socials',_subject:'MCI: mailing list sign-up',_template:'table',_captcha:'false'})})
+    .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'failed');});})
+    .then(function(){f.reset();say('You\u2019re on the list. Welcome to the crew.');
+      try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'signup-list',title:'Signed up: mailing list',event:true});}catch(x){}})
+    .catch(function(){
+      var a=document.createElement('a');a.href='mailto:mancaveman@icloud.com?subject='+encodeURIComponent('Mailing list')+'&body='+encodeURIComponent('Please add me to the Mancave Industries mailing list (email and text).\n\n'+email+'\n'+phone);
+      a.textContent='email us instead';msg.textContent='That didn\u2019t go through. Please ';msg.appendChild(a);msg.appendChild(document.createTextNode(' and we\u2019ll add you.'));})
+    .then(function(){go.disabled=false;});
+  });
+})();
 </script>
 </body>
 </html>
