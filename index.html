@@ -1013,7 +1013,7 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
     if(!f.consent.checked){say('Tick the box so we can email you.');return;}
     if(f._honey.value)return;
     go.disabled=true;say('Sending\u2026');
-    fetch('https://formsubmit.co/ajax/'+TO,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
+    fetch('https://formsubmit.co/ajax/cc8d7ed91442b25791f61c93d5bf3061',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},
       body:JSON.stringify({name:name||'(not given)',email:email,consent:'Yes: stock update and future drops',source:'mancaveindustries.store',_subject:'MCI: stock update sign-up',_template:'table',_captcha:'false'})})
     .then(function(r){return r.json().then(function(j){if(!r.ok||String(j.success)!=='true')throw new Error(j.message||'failed');});})
     .then(function(){f.reset();say('You\u2019re on the list. We\u2019ll email you when the stock goes up.');
