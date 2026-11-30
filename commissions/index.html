@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Commissions | Mancave Industries</title>
+<meta name="description" content="Tell Mancave Industries what you'd like made: a ManGrenade from your own can, or an original stencil artwork. Add photos and we'll come back with an idea.">
+<meta name="theme-color" content="#11100f">
+<meta property="og:title" content="Commissions | Mancave Industries">
+<meta property="og:image" content="https://mancaveindustries.store/assets/og.jpg">
+<link rel="canonical" href="https://mancaveindustries.store/commissions/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one column form on the shed wall. Big stencil heading, chunky fields, photos front and centre. */
+:root{color-scheme:dark;--wall:#11100f;--wall-2:#1a1816;--paper:#ede4d3;--red:#d9262c;--uv:#ff2e88;--chalk:#f3eee6;--smoke:#a8a097;--line:#3a342e;
+--stencil:"Big Shoulders Stencil Display","Arial Black",Impact,sans-serif;--label:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;color:var(--chalk);font:400 1.05rem/1.55 var(--text);background-color:var(--wall);
+background-image:radial-gradient(60vmax 40vmax at 85% 8%,rgba(255,46,136,.12),transparent 60%),radial-gradient(50vmax 40vmax at 5% 70%,rgba(217,38,44,.1),transparent 60%);
+padding:calc(26px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+main{max-width:640px;margin:0 auto;display:grid;gap:clamp(18px,4vw,28px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top a{color:var(--smoke);font:700 .85rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.top a:hover{color:var(--uv)}
+.top img{width:64px;height:64px}
+h1{font:900 clamp(3rem,13vw,5.6rem)/.86 var(--stencil);text-transform:uppercase;margin:0}
+h1 span{color:var(--uv)}
+.lede{margin:0;color:var(--smoke);font-size:1.12rem;max-width:46ch}
+
+form{display:grid;gap:18px;background:var(--wall-2);padding:clamp(18px,4vw,28px);box-shadow:8px 8px 0 var(--uv)}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
+legend,label.f{font:700 .82rem/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);padding:0;margin-bottom:6px}
+label.f{display:grid;gap:6px;margin:0}
+input[type=text],input[type=email],input[type=tel],select,textarea{font:400 1.05rem var(--text);padding:12px;border:2px solid var(--line);background:#14120f;color:var(--chalk);width:100%;border-radius:0}
+textarea{min-height:140px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--uv);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--line);cursor:pointer}
+.opt:has(input:checked){border-color:var(--uv)}
+.opt input{margin-top:4px;width:20px;height:20px;accent-color:var(--uv);flex:none}
+.opt b{display:block;font:900 1.35rem/1 var(--stencil);text-transform:uppercase}
+.opt small{color:var(--smoke);font-size:.9rem}
+.drop{display:grid;place-items:center;gap:6px;padding:22px;border:2px dashed var(--smoke);text-align:center;cursor:pointer}
+.drop:hover,.drop:focus-within{border-color:var(--uv)}
+.drop b{font:900 1.5rem/1 var(--stencil);text-transform:uppercase}
+.drop small{color:var(--smoke)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:var(--wall);color:var(--chalk);font:700 1rem/1 var(--text);cursor:pointer}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.4}
+.tick input{margin-top:3px;width:20px;height:20px;accent-color:var(--uv);flex:none}
+.go{justify-self:start;background:var(--uv);color:var(--wall);border:0;padding:15px 24px 13px;font:700 1.05rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;box-shadow:5px 5px 0 var(--red)}
+.go:disabled{opacity:.6;cursor:wait}
+.go:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.msg{margin:0;font-weight:600;min-height:1.2em}
+.small{margin:0;font-size:.82rem;color:var(--smoke)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/"><img src="/assets/apple-touch-icon.png" alt="Mancave Industries" width="64" height="64"></a><a href="/">Back to the shop</a></div>
+  <h1>Your <span>commission</span></h1>
+  <p class="lede">A ManGrenade from a can that means something, or an original stencil piece. Tell us the idea, add a few photos, and we&rsquo;ll come back with a rough idea of how it could look.</p>
+  <form id="cf" action="https://formsubmit.co/cc8d7ed91442b25791f61c93d5bf3061" method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="_subject" value="MCI: commission enquiry">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://mancaveindustries.store/commissions/thanks/">
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+    <fieldset>
+      <legend>What would you like?</legend>
+      <div class="opts">
+        <label class="opt"><input type="radio" name="type" value="ManGrenade from my can" required><span><b>A ManGrenade</b><small>From your own can: stag do, wedding, holiday find. From &pound;50.</small></span></label>
+        <label class="opt"><input type="radio" name="type" value="Original artwork"><span><b>Original artwork</b><small>Stencil and spray on canvas or board.</small></span></label>
+        <label class="opt"><input type="radio" name="type" value="Something else"><span><b>Something else</b><small>Tell us below.</small></span></label>
+      </div>
+    </fieldset>
+    <label class="f" for="cf-idea">The idea<textarea id="cf-idea" name="idea" required placeholder="Who it&rsquo;s for, the words, colours, the occasion, anything that matters."></textarea></label>
+    <fieldset>
+      <legend>Photos to start from (up to 4)</legend>
+      <label class="drop" for="cf-photos"><b>Add photos</b><small>The can, the person, a place, a style you like</small><input id="cf-photos" type="file" name="photos" accept="image/*" multiple></label>
+      <div class="thumbs" id="cf-thumbs"></div>
+    </fieldset>
+    <div class="two">
+      <label class="f" for="cf-size">Size (if you know)<input id="cf-size" name="size" type="text" placeholder="e.g. 40 x 40 cm"></label>
+      <label class="f" for="cf-budget">Budget<select id="cf-budget" name="budget"><option value="Not sure">Not sure</option><option>Up to &pound;50</option><option>&pound;50&ndash;&pound;150</option><option>&pound;150&ndash;&pound;300</option><option>&pound;300+</option></select></label>
+    </div>
+    <label class="f" for="cf-when">Needed by (if there&rsquo;s a date)<input id="cf-when" name="needed_by" type="text" placeholder="e.g. 20 December, a birthday"></label>
+    <div class="two">
+      <label class="f" for="cf-name">Your name<input id="cf-name" name="name" type="text" autocomplete="name" required></label>
+      <label class="f" for="cf-email">Email<input id="cf-email" name="email" type="email" autocomplete="email" required></label>
+    </div>
+    <label class="f" for="cf-phone">Mobile (optional)<input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+    <label class="tick" for="cf-mkt"><input id="cf-mkt" type="checkbox" name="marketing" value="Yes: marketing by email and text"><span>Also add me to the mailing list for new stock, drops and markets (optional).</span></label>
+    <button class="go" type="submit" id="cf-go">Send my idea</button>
+    <p class="msg" id="cf-msg" role="status"></p>
+    <p class="small">We&rsquo;ll only use your details to reply about this commission, unless you tick the mailing list box.</p>
+  </form>
+</main>
+<script data-goatcounter="https://mancave.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+/* Photos: preview, keep up to 4, shrink each to 1600px JPEG so the email stays under 10 MB */
+(function(){
+  var f=document.getElementById('cf'),input=document.getElementById('cf-photos'),thumbs=document.getElementById('cf-thumbs');
+  var msg=document.getElementById('cf-msg'),go=document.getElementById('cf-go');
+  var MAX=4,picked=[];
+  function say(t){msg.textContent=t;}
+  function shrink(file){return new Promise(function(res){
+    if(!/^image\//.test(file.type)){res(file);return;}
+    var url=URL.createObjectURL(file),img=new Image();
+    img.onload=function(){var s=Math.min(1,1600/Math.max(img.width,img.height));var c=document.createElement('canvas');
+      c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+      c.toBlob(function(b){res(b?new File([b],(file.name||'photo').replace(/\.[^.]+$/,'')+'.jpg',{type:'image/jpeg'}):file);},'image/jpeg',.82);};
+    img.onerror=function(){URL.revokeObjectURL(url);res(file);};img.src=url;});}
+  function draw(){thumbs.textContent='';picked.forEach(function(file,i){
+    var fig=document.createElement('figure'),im=document.createElement('img'),x=document.createElement('button');
+    im.src=URL.createObjectURL(file);im.alt='Photo '+(i+1);x.type='button';x.textContent='\u00d7';x.setAttribute('aria-label','Remove photo '+(i+1));
+    x.onclick=function(){picked.splice(i,1);sync();draw();};fig.appendChild(im);fig.appendChild(x);thumbs.appendChild(fig);});}
+  function sync(){try{var dt=new DataTransfer();picked.forEach(function(p){dt.items.add(p);});input.files=dt.files;}catch(e){}}
+  input.addEventListener('change',function(){
+    var files=[].slice.call(input.files||[]);if(!files.length)return;
+    say('Preparing photos\u2026');
+    Promise.all(files.map(shrink)).then(function(out){picked=picked.concat(out).slice(0,MAX);
+      if(picked.length===MAX&&files.length+picked.length>MAX)say('Up to 4 photos. Kept the first 4.');else say('');
+      sync();draw();});
+  });
+  f.addEventListener('submit',function(e){
+    if(f._honey.value){e.preventDefault();return;}
+    var total=picked.reduce(function(a,p){return a+p.size;},0);
+    if(total>9.5*1024*1024){e.preventDefault();say('Those photos are too big together. Remove one and try again.');return;}
+    if(!f.checkValidity()){return;}
+    try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'commission-sent',title:'Commission enquiry sent',event:true});}catch(x){}
+    go.disabled=true;say('Sending\u2026 photos can take a moment.');
+  });
+})();
+</script>
+</body>
+</html>
