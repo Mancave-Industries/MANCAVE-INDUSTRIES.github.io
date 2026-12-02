@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visit the gallery | Mancave Industries</title>
+<meta name="description" content="Book a visit to the Mancave Industries gallery. See the ManGrenades and original artwork in person, under UV.">
+<meta name="theme-color" content="#11100f">
+<link rel="canonical" href="https://mancaveindustries.store/visit/">
+<link rel="icon" type="image/png" href="/assets/favicon.png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&display=swap">
+<style>
+/* Layout: one column form on the shed wall. Big stencil heading, chunky fields, photos front and centre. */
+:root{color-scheme:dark;--wall:#11100f;--wall-2:#1a1816;--paper:#ede4d3;--red:#d9262c;--uv:#ff2e88;--chalk:#f3eee6;--smoke:#a8a097;--line:#3a342e;
+--stencil:"Big Shoulders Stencil Display","Arial Black",Impact,sans-serif;--label:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{margin:0;color:var(--chalk);font:400 1.05rem/1.55 var(--text);background-color:var(--wall);
+background-image:radial-gradient(60vmax 40vmax at 85% 8%,rgba(255,46,136,.12),transparent 60%),radial-gradient(50vmax 40vmax at 5% 70%,rgba(217,38,44,.1),transparent 60%);
+padding:calc(26px + env(safe-area-inset-top,0px)) max(18px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px))}
+main{max-width:640px;margin:0 auto;display:grid;gap:clamp(18px,4vw,28px)}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top a{color:var(--smoke);font:700 .85rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;text-decoration:none}
+.top a:hover{color:var(--uv)}
+.top img{width:64px;height:64px}
+h1{font:900 clamp(3rem,13vw,5.6rem)/.86 var(--stencil);text-transform:uppercase;margin:0}
+h1 span{color:var(--uv)}
+.lede{margin:0;color:var(--smoke);font-size:1.12rem;max-width:46ch}
+
+form{display:grid;gap:18px;background:var(--wall-2);padding:clamp(18px,4vw,28px);box-shadow:8px 8px 0 var(--uv)}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:10px;min-width:0}
+legend,label.f{font:700 .82rem/1 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--smoke);padding:0;margin-bottom:6px}
+label.f{display:grid;gap:6px;margin:0}
+input[type=text],input[type=email],input[type=tel],select,textarea{font:400 1.05rem var(--text);padding:12px;border:2px solid var(--line);background:#14120f;color:var(--chalk);width:100%;border-radius:0}
+textarea{min-height:140px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--uv);outline-offset:1px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media (max-width:520px){.two{grid-template-columns:1fr}}
+.opts{display:grid;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:2px solid var(--line);cursor:pointer}
+.opt:has(input:checked){border-color:var(--uv)}
+.opt input{margin-top:4px;width:20px;height:20px;accent-color:var(--uv);flex:none}
+.opt b{display:block;font:900 1.35rem/1 var(--stencil);text-transform:uppercase}
+.opt small{color:var(--smoke);font-size:.9rem}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sty{position:relative;display:grid;cursor:pointer;border:2px solid var(--line);background:#14120f}
+.sty img{width:100%;aspect-ratio:1;object-fit:cover;display:block;opacity:.85}
+.sty span{padding:7px 8px 8px;font:700 .9rem/1.1 var(--label);letter-spacing:.06em;text-transform:uppercase}
+.sty small{display:block;color:var(--smoke);font-size:.68rem;letter-spacing:.14em;margin-bottom:2px}
+.sty input{position:absolute;top:8px;left:8px;width:22px;height:22px;accent-color:var(--uv);z-index:1}
+.sty:has(input:checked){border-color:var(--uv);box-shadow:4px 4px 0 var(--uv)}
+.sty:has(input:checked) img{opacity:1}
+.sty:has(input:focus-visible){outline:3px solid var(--chalk);outline-offset:2px}
+.drop{display:grid;place-items:center;gap:6px;padding:22px;border:2px dashed var(--smoke);text-align:center;cursor:pointer}
+.drop:hover,.drop:focus-within{border-color:var(--uv)}
+.drop b{font:900 1.5rem/1 var(--stencil);text-transform:uppercase}
+.drop small{color:var(--smoke)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.thumbs figure{margin:0;position:relative}
+.thumbs img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.thumbs button{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:var(--wall);color:var(--chalk);font:700 1rem/1 var(--text);cursor:pointer}
+.tick{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.4}
+.tick input{margin-top:3px;width:20px;height:20px;accent-color:var(--uv);flex:none}
+.go{justify-self:start;background:var(--uv);color:var(--wall);border:0;padding:15px 24px 13px;font:700 1.05rem/1 var(--label);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;box-shadow:5px 5px 0 var(--red)}
+.go:disabled{opacity:.6;cursor:wait}
+.go:focus-visible{outline:3px solid var(--chalk);outline-offset:3px}
+.msg{margin:0;font-weight:600;min-height:1.2em}
+.small{margin:0;font-size:.82rem;color:var(--smoke)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/"><img src="/assets/apple-touch-icon.png" alt="Mancave Industries" width="64" height="64"></a><a href="/">Back to the shop</a></div>
+  <h1>Visit the <span>gallery</span></h1>
+  <p class="lede">See the ManGrenades and the originals in person, lights off and UV on. Visits are by appointment. Tell us when suits you and we&rsquo;ll come back with dates, times and the address.</p>
+  <form id="vf" action="https://formsubmit.co/cc8d7ed91442b25791f61c93d5bf3061" method="POST">
+    <input type="hidden" name="_subject" value="MCI: gallery visit request">
+    <input type="hidden" name="_template" value="table">
+    <input type="hidden" name="_captcha" value="false">
+    <input type="hidden" name="_next" value="https://mancaveindustries.store/visit/thanks/">
+    <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="display:none">
+    <div class="two">
+      <label class="f" for="vf-name">Your name<input id="vf-name" name="name" type="text" autocomplete="name" required></label>
+      <label class="f" for="vf-people">How many of you<select id="vf-people" name="people"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></label>
+    </div>
+    <div class="two">
+      <label class="f" for="vf-email">Email<input id="vf-email" name="email" type="email" autocomplete="email" required></label>
+      <label class="f" for="vf-phone">Mobile<input id="vf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" required></label>
+    </div>
+    <fieldset>
+      <legend>When suits you (tick any)</legend>
+      <div class="opts">
+        <label class="opt"><input type="checkbox" name="when" value="Weekday daytime"><span><b>Weekday daytime</b></span></label>
+        <label class="opt"><input type="checkbox" name="when" value="Weekday evening"><span><b>Weekday evening</b></span></label>
+        <label class="opt"><input type="checkbox" name="when" value="Weekend"><span><b>Weekend</b></span></label>
+      </div>
+    </fieldset>
+    <label class="f" for="vf-dates">Any dates in mind (optional)<input id="vf-dates" name="dates" type="text" placeholder="e.g. Saturday 13th, or before Christmas"></label>
+    <label class="f" for="vf-why">Anything you want to see? (optional)<textarea id="vf-why" name="interested_in" placeholder="A piece from the site, a Christmas present, a commission chat&hellip;" style="min-height:100px"></textarea></label>
+    <label class="tick" for="vf-mkt"><input id="vf-mkt" type="checkbox" name="marketing" value="Yes: marketing by email and text"><span>Also add me to the mailing list for new stock, drops and markets (optional).</span></label>
+    <button class="go" type="submit" id="vf-go">Request a visit</button>
+    <p class="msg" id="vf-msg" role="status"></p>
+    <p class="small">We&rsquo;ll only use your details to arrange the visit, unless you tick the mailing list box.</p>
+  </form>
+</main>
+<script data-goatcounter="https://mancave.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script>
+(function(){
+  var f=document.getElementById('vf'),msg=document.getElementById('vf-msg');
+  f.addEventListener('submit',function(e){
+    if(f._honey.value){e.preventDefault();return;}
+    if(!f.querySelector('input[name=when]:checked')&&!f.dates.value.trim()){e.preventDefault();msg.textContent='Tick when suits you, or add a date, so we can offer a time.';return;}
+    if(!f.checkValidity())return;
+    try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'visit-request',title:'Gallery visit requested',event:true});}catch(x){}
+    document.getElementById('vf-go').disabled=true;msg.textContent='Sending\u2026';
+  });
+})();
+</script>
+</body>
+</html>
