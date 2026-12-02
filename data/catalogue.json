@@ -719,7 +719,7 @@
   },
   {
    "code": "MCI-ART-007",
-   "title": "Detailed original",
+   "title": "Darth Vader canvas",
    "price": 40,
    "status": "stall",
    "img": "assets/sw/mci-art-007.webp"
@@ -733,7 +733,7 @@
   },
   {
    "code": "MCI-ART-010",
-   "title": "Large original",
+   "title": "MCI stamp canvas",
    "price": 40,
    "status": "stall",
    "img": "assets/sw/mci-art-010.webp"
@@ -908,7 +908,7 @@
   },
   {
    "code": "MCI-ART-036",
-   "title": "Large layered original",
+   "title": "Large layered Stormtrooper",
    "price": 50,
    "status": "stall",
    "img": "assets/sw/mci-art-036.webp"
@@ -1027,7 +1027,7 @@
   },
   {
    "code": "MCI-ART-053",
-   "title": "Small square MTI",
+   "title": "Small square MCI stamp",
    "price": 25,
    "status": "stall",
    "img": "assets/sw/mci-art-053.webp"
@@ -1048,7 +1048,7 @@
   },
   {
    "code": "MCI-ART-056",
-   "title": "Original",
+   "title": "Brand mash-up canvas",
    "price": 25,
    "status": "stall",
    "img": "assets/sw/mci-art-056.webp"
