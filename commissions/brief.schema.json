@@ -4,34 +4,141 @@
   "title": "MCI commission brief",
   "description": "Sent with every commission enquiry: as brief_json in the email table and as an attached <ref>.json file. Photos arrive as attachments named <ref>-photo-<n>.jpg. Contact details are in the email only, never in the brief.",
   "type": "object",
-  "required": ["schema", "ref", "created", "mode", "styles", "photos", "idea"],
+  "required": [
+    "schema",
+    "ref",
+    "created",
+    "mode",
+    "styles",
+    "photos",
+    "idea"
+  ],
   "properties": {
-    "schema": { "const": "mci.commission.v1" },
-    "ref": { "type": "string", "pattern": "^MCI-COM-[0-9]{8}-[0-9]{6}-[A-Z0-9]{3}$", "description": "Unique enquiry reference, also shown to the customer and in the email subject" },
-    "created": { "type": "string", "format": "date-time" },
-    "type": { "enum": ["ManGrenade from my can", "Original artwork", "Something else", null] },
-    "mode": { "enum": ["range", "photos", "range+photos"], "description": "range = styles only, photos = uploads only, range+photos = combine" },
+    "schema": {
+      "const": "mci.commission.v1"
+    },
+    "ref": {
+      "type": "string",
+      "pattern": "^MCI-COM-[0-9]{8}-[0-9]{6}-[A-Z0-9]{3}$",
+      "description": "Unique enquiry reference, also shown to the customer and in the email subject"
+    },
+    "created": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "type": {
+      "enum": [
+        "ManGrenade from my can",
+        "Original artwork",
+        "Something else",
+        null
+      ]
+    },
+    "mode": {
+      "enum": [
+        "range",
+        "photos",
+        "range+photos"
+      ],
+      "description": "range = styles only, photos = uploads only, range+photos = combine"
+    },
     "styles": {
-      "type": "array", "maxItems": 3,
+      "type": "array",
+      "maxItems": 3,
       "items": {
-        "type": "object", "required": ["id", "range", "label", "image"],
+        "type": "object",
+        "required": [
+          "id",
+          "range",
+          "label",
+          "image"
+        ],
         "properties": {
-          "id": { "enum": ["mg-sprayed", "mg-deluxe", "mg-uv", "art-stormtrooper", "art-oasis", "art-joker", "art-batman", "art-hongkong", "art-uv", "art-statement"] },
-          "range": { "enum": ["ManGrenade", "Artwork"] },
-          "label": { "type": "string" },
-          "image": { "type": "string", "format": "uri", "description": "Reference picture of the style on the website" }
+          "id": {
+            "enum": [
+              "mg-sprayed",
+              "mg-deluxe",
+              "mg-uv",
+              "art-umbrella",
+              "art-uv",
+              "art-stormtrooper",
+              "art-vader",
+              "art-oasis",
+              "art-joker",
+              "art-batman",
+              "art-hongkong",
+              "art-mashup",
+              "art-stamp",
+              "art-statement"
+            ]
+          },
+          "range": {
+            "enum": [
+              "ManGrenade",
+              "Artwork"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "image": {
+            "type": "string",
+            "format": "uri",
+            "description": "Reference picture of the style on the website"
+          }
         }
       }
     },
     "photos": {
-      "type": "array", "maxItems": 4,
-      "items": { "type": "object", "required": ["file", "index"], "properties": { "file": { "type": "string" }, "index": { "type": "integer", "minimum": 1 } } }
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "required": [
+          "file",
+          "index"
+        ],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "index": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
     },
-    "idea": { "type": "string" },
-    "size": { "type": ["string", "null"] },
-    "budget": { "enum": ["Not sure", "Up to £50", "£50–£150", "£150–£300", "£300+"] },
-    "needed_by": { "type": ["string", "null"] },
-    "marketing_opt_in": { "type": "boolean" },
-    "source": { "type": "string", "format": "uri" }
+    "idea": {
+      "type": "string"
+    },
+    "size": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "budget": {
+      "enum": [
+        "Not sure",
+        "Up to £50",
+        "£50–£150",
+        "£150–£300",
+        "£300+"
+      ]
+    },
+    "needed_by": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "marketing_opt_in": {
+      "type": "boolean"
+    },
+    "source": {
+      "type": "string",
+      "format": "uri"
+    }
   }
 }
