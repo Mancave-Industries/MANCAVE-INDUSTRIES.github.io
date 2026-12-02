@@ -47,6 +47,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .opt input{margin-top:4px;width:20px;height:20px;accent-color:var(--uv);flex:none}
 .opt b{display:block;font:900 1.35rem/1 var(--stencil);text-transform:uppercase}
 .opt small{color:var(--smoke);font-size:.9rem}
+.styles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.sty{position:relative;display:grid;cursor:pointer;border:2px solid var(--line);background:#14120f}
+.sty img{width:100%;aspect-ratio:1;object-fit:cover;display:block;opacity:.85}
+.sty span{padding:7px 8px 8px;font:700 .9rem/1.1 var(--label);letter-spacing:.06em;text-transform:uppercase}
+.sty small{display:block;color:var(--smoke);font-size:.68rem;letter-spacing:.14em;margin-bottom:2px}
+.sty input{position:absolute;top:8px;left:8px;width:22px;height:22px;accent-color:var(--uv);z-index:1}
+.sty:has(input:checked){border-color:var(--uv);box-shadow:4px 4px 0 var(--uv)}
+.sty:has(input:checked) img{opacity:1}
+.sty:has(input:focus-visible){outline:3px solid var(--chalk);outline-offset:2px}
 .drop{display:grid;place-items:center;gap:6px;padding:22px;border:2px dashed var(--smoke);text-align:center;cursor:pointer}
 .drop:hover,.drop:focus-within{border-color:var(--uv)}
 .drop b{font:900 1.5rem/1 var(--stencil);text-transform:uppercase}
@@ -84,9 +93,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         <label class="opt"><input type="radio" name="type" value="Something else"><span><b>Something else</b><small>Tell us below.</small></span></label>
       </div>
     </fieldset>
+    <fieldset>
+      <legend>Start from our range (pick up to 3)</legend>
+      <div class="styles" id="cf-styles">
+        <label class="sty"><input type="checkbox" name="style" value="mg-sprayed" data-label="Sprayed can" data-range="ManGrenade"><img src="/assets/styles/mg-sprayed.webp" alt="" loading="lazy"><span><small>ManGrenade</small>Sprayed can</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="mg-deluxe" data-label="Deluxe finish" data-range="ManGrenade"><img src="/assets/styles/mg-deluxe.webp" alt="" loading="lazy"><span><small>ManGrenade</small>Deluxe finish</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="mg-uv" data-label="UV stencil" data-range="ManGrenade"><img src="/assets/styles/mg-uv.webp" alt="" loading="lazy"><span><small>ManGrenade</small>UV stencil</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-stormtrooper" data-label="Stormtrooper" data-range="Artwork"><img src="/assets/styles/art-stormtrooper.webp" alt="" loading="lazy"><span><small>Artwork</small>Stormtrooper</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-oasis" data-label="Oasis canvas" data-range="Artwork"><img src="/assets/styles/art-oasis.webp" alt="" loading="lazy"><span><small>Artwork</small>Oasis canvas</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-joker" data-label="Joker stencil board" data-range="Artwork"><img src="/assets/styles/art-joker.webp" alt="" loading="lazy"><span><small>Artwork</small>Joker stencil board</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-batman" data-label="Batman canvas" data-range="Artwork"><img src="/assets/styles/art-batman.webp" alt="" loading="lazy"><span><small>Artwork</small>Batman canvas</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-hongkong" data-label="Hong Kong Strip" data-range="Artwork"><img src="/assets/styles/art-hongkong.webp" alt="" loading="lazy"><span><small>Artwork</small>Hong Kong Strip</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-uv" data-label="UV glow canvas" data-range="Artwork"><img src="/assets/styles/art-uv.webp" alt="" loading="lazy"><span><small>Artwork</small>UV glow canvas</span></label>
+        <label class="sty"><input type="checkbox" name="style" value="art-statement" data-label="Big statement piece" data-range="Artwork"><img src="/assets/styles/art-statement.webp" alt="" loading="lazy"><span><small>Artwork</small>Big statement piece</span></label>
+      </div>
+    </fieldset>
     <label class="f" for="cf-idea">The idea<textarea id="cf-idea" name="idea" required placeholder="Who it&rsquo;s for, the words, colours, the occasion, anything that matters."></textarea></label>
     <fieldset>
-      <legend>Photos to start from (up to 4)</legend>
+      <legend>And/or your photos (up to 4)</legend>
       <label class="drop" for="cf-photos"><b>Add photos</b><small>The can, the person, a place, a style you like</small><input id="cf-photos" type="file" name="photos" accept="image/*" multiple></label>
       <div class="thumbs" id="cf-thumbs"></div>
     </fieldset>
@@ -101,6 +125,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </div>
     <label class="f" for="cf-phone">Mobile (optional)<input id="cf-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
     <label class="tick" for="cf-mkt"><input id="cf-mkt" type="checkbox" name="marketing" value="Yes: marketing by email and text"><span>Also add me to the mailing list for new stock, drops and markets (optional).</span></label>
+    <input type="file" name="brief" id="cf-brief" hidden>
+    <input type="hidden" name="brief_json" id="cf-brief-json">
     <button class="go" type="submit" id="cf-go">Send my idea</button>
     <p class="msg" id="cf-msg" role="status"></p>
     <p class="small">We&rsquo;ll only use your details to reply about this commission, unless you tick the mailing list box.</p>
@@ -133,11 +159,35 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       if(picked.length===MAX&&files.length+picked.length>MAX)say('Up to 4 photos. Kept the first 4.');else say('');
       sync();draw();});
   });
+  document.getElementById('cf-styles').addEventListener('change',function(e){
+    var on=this.querySelectorAll('input:checked');if(on.length>3){e.target.checked=false;say('Pick up to 3 styles.');}else say('');
+  });
   f.addEventListener('submit',function(e){
     if(f._honey.value){e.preventDefault();return;}
     var total=picked.reduce(function(a,p){return a+p.size;},0);
     if(total>9.5*1024*1024){e.preventDefault();say('Those photos are too big together. Remove one and try again.');return;}
     if(!f.checkValidity()){return;}
+    var styles=[].slice.call(f.querySelectorAll('input[name=style]:checked'));
+    if(!styles.length&&!picked.length){e.preventDefault();say('Pick a style from the range or add a photo, so we have something to start from.');document.getElementById('cf-styles').scrollIntoView({behavior:'smooth',block:'center'});return;}
+    var now=new Date(),pad=function(n){return String(n).padStart(2,'0');};
+    var ref='MCI-COM-'+now.getFullYear()+pad(now.getMonth()+1)+pad(now.getDate())+'-'+pad(now.getHours())+pad(now.getMinutes())+pad(now.getSeconds())+'-'+Math.random().toString(36).slice(2,5).toUpperCase();
+    /* rename photos so the files line up with the brief */
+    var named=picked.map(function(file,i){return new File([file],ref+'-photo-'+(i+1)+'.jpg',{type:file.type||'image/jpeg'});});
+    var brief={schema:'mci.commission.v1',ref:ref,created:now.toISOString(),
+      type:(f.querySelector('input[name=type]:checked')||{}).value||null,
+      styles:styles.map(function(s){return {id:s.value,range:s.getAttribute('data-range'),label:s.getAttribute('data-label'),image:'https://mancaveindustries.store/assets/styles/'+s.value+'.webp'};}),
+      photos:named.map(function(n,i){return {file:n.name,index:i+1};}),
+      mode:styles.length&&named.length?'range+photos':(styles.length?'range':'photos'),
+      idea:f.idea.value.trim(),size:f.size.value.trim()||null,budget:f.budget.value,needed_by:f.needed_by.value.trim()||null,
+      marketing_opt_in:!!f.marketing.checked,source:location.href.split('#')[0]};
+    var json=JSON.stringify(brief,null,2);
+    document.getElementById('cf-brief-json').value=JSON.stringify(brief);
+    try{
+      var dt=new DataTransfer();named.forEach(function(n){dt.items.add(n);});input.files=dt.files;
+      var dj=new DataTransfer();dj.items.add(new File([json],ref+'.json',{type:'application/json'}));document.getElementById('cf-brief').files=dj.files;
+    }catch(x){}
+    f._next.value='https://mancaveindustries.store/commissions/thanks/#'+ref;
+    f._subject.value='MCI: commission enquiry '+ref;
     try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'commission-sent',title:'Commission enquiry sent',event:true});}catch(x){}
     go.disabled=true;say('Sending\u2026 photos can take a moment.');
   });

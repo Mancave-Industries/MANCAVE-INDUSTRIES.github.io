@@ -30,6 +30,7 @@ h1 span{color:var(--uv)}
 .ctas{display:flex;flex-wrap:wrap;gap:12px}
 .ctas a{background:var(--uv);color:var(--wall);text-decoration:none;padding:14px 20px 12px;font:700 1rem/1 var(--label);letter-spacing:.16em;text-transform:uppercase;box-shadow:5px 5px 0 var(--red)}
 .ctas a+a{background:transparent;color:var(--chalk);outline:2px solid var(--chalk);outline-offset:-2px;box-shadow:none}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
@@ -37,8 +38,10 @@ h1 span{color:var(--uv)}
   <div class="top"><a href="/"><img src="/assets/apple-touch-icon.png" alt="Mancave Industries" width="64" height="64"></a><a href="/">Back to the shop</a></div>
   <h1>Idea <span>received</span></h1>
   <p class="lede">Thanks. We&rsquo;ll look at what you&rsquo;ve sent and come back with a rough idea of how it could look, usually within a few days.</p>
+  <p class="lede" id="ref" hidden>Your reference: <b id="ref-id" style="color:var(--chalk)"></b></p>
   <div class="ctas"><a href="/">See the ManGrenades</a><a href="/socials/">Join the crew</a></div>
 </main>
+<script>(function(){var r=(location.hash||'').slice(1);if(/^MCI-COM-[0-9A-Z-]+$/.test(r)){document.getElementById('ref-id').textContent=r;document.getElementById('ref').hidden=false;}})();</script>
 <script data-goatcounter="https://mancave.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
