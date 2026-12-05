@@ -487,6 +487,20 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 .notify .msg{font:600 .95rem/1.4 var(--text);color:var(--chalk);min-height:1.2em}
 .notify .msg a{color:var(--uv)}
 .notify .small{font-size:.8rem;color:var(--smoke)}
+
+/* ManGrenade grid */
+.mg-intro{display:grid;gap:8px;margin-bottom:14px}
+.mg-lede{font-size:1.15rem;max-width:52ch}
+.mg-count{font:900 1.6rem/1 var(--stencil);color:var(--uv)}
+.mg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:clamp(10px,1.6vw,16px);margin:18px 0 clamp(28px,5vw,48px)}
+.mg{display:flex;flex-direction:column;background:var(--paper);min-width:0;padding-bottom:10px;box-shadow:0 14px 30px -18px #000}
+.mg img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.mg-row{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:10px 10px 6px}
+.mg h3{font-size:1.2rem;line-height:1;color:var(--wall)}
+.mg .price{font:900 1.35rem/1 var(--stencil);color:var(--red)}
+.mg .tag{margin:2px 10px 0 auto}
+.mg .hold-tag{margin:2px 10px 0 auto;background:#3a342e;color:var(--paper);padding:8px 12px 6px}
+@media (max-width:420px){.mg-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -532,11 +546,11 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
 <section id="events" class="promo" aria-labelledby="promo-title">
   <div class="wrap">
     <div class="promo-top">
-      <div class="soon label"><span class="g" aria-hidden="true"></span> Today 3&ndash;6:30pm</div>
+      <div class="soon label"><span class="g" aria-hidden="true"></span> Boxed &amp; gift wrapped</div>
       <h2 id="promo-title" class="socks">Don&rsquo;t buy him <span class="r">socks</span> this Christmas.</h2>
       <div class="promo-copy">
         <p class="buy">Buy him a ManGrenade.</p>
-        <p class="at">Mancave Industries at Christmas on Plough Green, Old Malden</p>
+        <p class="at">Hand-sprayed one-offs. &pound;35 each.</p>
         <div class="ctas"><a class="btn primary" href="#stock"><span class="g" aria-hidden="true"></span> See the ManGrenades</a></div>
       </div>
       <figure class="promo-shot"><img src="assets/uv-shelf.webp" width="1800" height="1350" alt="Five ManGrenades on the shed shelf, their grenade stencils glowing red and green under a blacklight"></figure>
@@ -593,59 +607,44 @@ footer .sign{font:900 clamp(1.6rem,4vw,2.6rem)/.9 var(--stencil);text-transform:
     </div>
     <div class="teaser">
       <img src="assets/uv-shelf.webp" alt="ManGrenades glowing under blacklight on the shed shelf" loading="lazy">
-      <img src="assets/p-deluxe.webp" alt="A Deluxe ManGrenade" loading="lazy">
-      <div class="teaser-cta"><p class="from">From <b>£20</b></p></div>
+      <img src="assets/mg26/mngrnd-0091.webp" alt="A ManGrenade under UV" loading="lazy">
+      <div class="teaser-cta"><p class="from"><b>£35</b> boxed</p></div>
     </div>
-    <details class="stock" id="stock"><summary class="pin-btn"><svg class="gren" viewBox="0 0 64 84" aria-hidden="true"><g class="body"><rect x="23" y="13" width="16" height="10"/><path d="M14 33q0-10 10-10h14q10 0 10 10v31q0 12-17 12T14 64z"/><path class="cut" d="M14 38h34M14 50h34M14 62h34M31 23v53"/><path class="lever" d="M39 15q15 0 15 12v24"/></g><g class="pin"><circle cx="9" cy="18" r="7.5"/><path d="M16.5 18h8"/></g></svg><span class="pin-t"><b class="when-closed">Pull the pin</b><b class="when-open">Pin back in</b><small class="when-closed">See all 7 ManGrenades</small><small class="when-open">Hide the stock</small></span></summary>
-    <div class="tiers">
-      <div class="tier"><div class="label">Standard · 330ml</div><div class="price">£20</div><p>Stencilled and sprayed can, hand-poured wax, cotton wick.</p></div>
-      <div class="tier deluxe"><div class="label">Deluxe</div><div class="price">£30</div><p>Mancavemanmade with extra attention. Big 500ml cans and our standout pieces.</p></div>
-      <div class="tier"><div class="label">Boxed</div><div class="price">+£5</div><p>Stamped kraft gift tube with the grenade stencil.</p></div>
+    <details class="stock" id="stock"><summary class="pin-btn"><svg class="gren" viewBox="0 0 64 84" aria-hidden="true"><g class="body"><rect x="23" y="13" width="16" height="10"/><path d="M14 33q0-10 10-10h14q10 0 10 10v31q0 12-17 12T14 64z"/><path class="cut" d="M14 38h34M14 50h34M14 62h34M31 23v53"/><path class="lever" d="M39 15q15 0 15 12v24"/></g><g class="pin"><circle cx="9" cy="18" r="7.5"/><path d="M16.5 18h8"/></g></svg><span class="pin-t"><b class="when-closed">Pull the pin</b><b class="when-open">Pin back in</b><small class="when-closed">See all 26 ManGrenades</small><small class="when-open">Hide the stock</small></span></summary>
+    <div class="mg-intro">
+      <p class="mg-lede"><span class="mg-count">26</span> ManGrenades. Each one a one-off, hand-sprayed and UV reactive. The one in the photo is the one you get.</p>
     </div>
-    <div class="facts label" aria-label="Buying reassurance"><span><b>Made</b>Handmade in Hersham</span><span><b>Pay</b>Secure payment by Stripe</span><span><b>Delivery</b>UK delivery</span><span><b>Collect</b>Collection available</span></div>
-    <div class="sub"><p><a href="#delivery">Delivery &amp; returns</a></p></div>
-    <div class="sub"><h3>Regulars</h3><p>The photo shows the type. Each one is sprayed by hand, so yours will differ.</p></div>
-    <div class="grid">
-      <article class="card"><span class="stamp label">Deluxe</span>
-        <img src="assets/p-deluxe.webp" alt="Tall 500ml Deluxe ManGrenade with white Mancave Industries stencil" loading="lazy">
-        <div class="body"><h3>Black Harp</h3>
-          <div class="row"><span class="price">£30<small>£35 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/7sY14of4f8kueSY6DY3ks02">Buy now</a></div></div>
-      </article>
-      <article class="card">
-        <img src="assets/p-janedoe.webp" alt="Teal can candle with Mancave Industries grenade stencil beside its kraft tube" loading="lazy">
-        <div class="body"><h3>Jane Doe</h3>
-          <div class="row"><span class="price">£20<small>£25 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/4gM14o9JVcAKaCI5zU3ks00">Buy now</a></div></div>
-      </article>
-      <article class="card">
-        <img src="assets/p-copilot.webp" alt="Orange can candle with black grenade stencil next to an open kraft tube" loading="lazy">
-        <div class="body"><h3>Co-Pilot</h3>
-          <div class="row"><span class="price">£20<small>£25 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/6oUeVe7BNgR03ag6DY3ks01">Buy now</a></div></div>
-      </article>
+    <div class="facts label"><span><b>&pound;35</b>boxed and gift wrapped</span><span><b>UK post</b>&pound;7.50</span><span><b>Collect</b>free from Hersham</span><span><b>Pay</b>Secure by Stripe</span></div>
+<!-- MG26 -->
+    <div class="mg-grid" id="mg-grid">
+      <article class="mg" data-code="MNGRND-0031"><img src="assets/mg26/mngrnd-0031.webp" width="600" height="800" alt="ManGrenade MNGRND-0031 under UV" loading="lazy"><div class="mg-row"><h3>No. 0031</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0041"><img src="assets/mg26/mngrnd-0041.webp" width="600" height="800" alt="ManGrenade MNGRND-0041 under UV" loading="lazy"><div class="mg-row"><h3>No. 0041</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0013"><img src="assets/mg26/mngrnd-0013.webp" width="600" height="800" alt="ManGrenade MNGRND-0013 under UV" loading="lazy"><div class="mg-row"><h3>No. 0013</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0054"><img src="assets/mg26/mngrnd-0054.webp" width="600" height="800" alt="ManGrenade MNGRND-0054 under UV" loading="lazy"><div class="mg-row"><h3>No. 0054</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0002"><img src="assets/mg26/mngrnd-0002.webp" width="600" height="800" alt="ManGrenade MNGRND-0002 under UV" loading="lazy"><div class="mg-row"><h3>No. 0002</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0073"><img src="assets/mg26/mngrnd-0073.webp" width="600" height="800" alt="ManGrenade MNGRND-0073 under UV" loading="lazy"><div class="mg-row"><h3>No. 0073</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0091"><img src="assets/mg26/mngrnd-0091.webp" width="600" height="800" alt="ManGrenade MNGRND-0091 under UV" loading="lazy"><div class="mg-row"><h3>No. 0091</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0048"><img src="assets/mg26/mngrnd-0048.webp" width="600" height="800" alt="ManGrenade MNGRND-0048 under UV" loading="lazy"><div class="mg-row"><h3>No. 0048</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0043"><img src="assets/mg26/mngrnd-0043.webp" width="600" height="800" alt="ManGrenade MNGRND-0043 under UV" loading="lazy"><div class="mg-row"><h3>No. 0043</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0042"><img src="assets/mg26/mngrnd-0042.webp" width="600" height="800" alt="ManGrenade MNGRND-0042 under UV" loading="lazy"><div class="mg-row"><h3>No. 0042</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0034"><img src="assets/mg26/mngrnd-0034.webp" width="600" height="800" alt="ManGrenade MNGRND-0034 under UV" loading="lazy"><div class="mg-row"><h3>No. 0034</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0030"><img src="assets/mg26/mngrnd-0030.webp" width="600" height="800" alt="ManGrenade MNGRND-0030 under UV" loading="lazy"><div class="mg-row"><h3>No. 0030</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0012"><img src="assets/mg26/mngrnd-0012.webp" width="600" height="800" alt="ManGrenade MNGRND-0012 under UV" loading="lazy"><div class="mg-row"><h3>No. 0012</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0056"><img src="assets/mg26/mngrnd-0056.webp" width="600" height="800" alt="ManGrenade MNGRND-0056 under UV" loading="lazy"><div class="mg-row"><h3>No. 0056</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0072"><img src="assets/mg26/mngrnd-0072.webp" width="600" height="800" alt="ManGrenade MNGRND-0072 under UV" loading="lazy"><div class="mg-row"><h3>No. 0072</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0019"><img src="assets/mg26/mngrnd-0019.webp" width="600" height="800" alt="ManGrenade MNGRND-0019 under UV" loading="lazy"><div class="mg-row"><h3>No. 0019</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0004"><img src="assets/mg26/mngrnd-0004.webp" width="600" height="800" alt="ManGrenade MNGRND-0004 under UV" loading="lazy"><div class="mg-row"><h3>No. 0004</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0021"><img src="assets/mg26/mngrnd-0021.webp" width="600" height="800" alt="ManGrenade MNGRND-0021 under UV" loading="lazy"><div class="mg-row"><h3>No. 0021</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0036"><img src="assets/mg26/mngrnd-0036.webp" width="600" height="800" alt="ManGrenade MNGRND-0036 under UV" loading="lazy"><div class="mg-row"><h3>No. 0036</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0028"><img src="assets/mg26/mngrnd-0028.webp" width="600" height="800" alt="ManGrenade MNGRND-0028 under UV" loading="lazy"><div class="mg-row"><h3>No. 0028</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0040"><img src="assets/mg26/mngrnd-0040.webp" width="600" height="800" alt="ManGrenade MNGRND-0040 under UV" loading="lazy"><div class="mg-row"><h3>No. 0040</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0092"><img src="assets/mg26/mngrnd-0092.webp" width="600" height="800" alt="ManGrenade MNGRND-0092 under UV" loading="lazy"><div class="mg-row"><h3>No. 0092</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0035"><img src="assets/mg26/mngrnd-0035.webp" width="600" height="800" alt="ManGrenade MNGRND-0035 under UV" loading="lazy"><div class="mg-row"><h3>No. 0035</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0098"><img src="assets/mg26/mngrnd-0098.webp" width="600" height="800" alt="ManGrenade MNGRND-0098 under UV" loading="lazy"><div class="mg-row"><h3>No. 0098</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0037"><img src="assets/mg26/mngrnd-0037.webp" width="600" height="800" alt="ManGrenade MNGRND-0037 under UV" loading="lazy"><div class="mg-row"><h3>No. 0037</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
+      <article class="mg" data-code="MNGRND-0088"><img src="assets/mg26/mngrnd-0088.webp" width="600" height="800" alt="ManGrenade MNGRND-0088 under UV" loading="lazy"><div class="mg-row"><h3>No. 0088</h3><span class="price">&pound;35</span></div><span class="hold-tag label">Online soon</span></article>
     </div>
-    <div class="sub"><h3>One-offs</h3><p>The one in the photo is the one you get.</p></div>
-    <div class="grid">
-      <article class="card"><span class="stamp label">Deluxe</span>
-        <img src="assets/p-orange.webp" alt="Orange and black sprayed can candle with Mancave Industries stencil, next to its kraft tube" loading="lazy">
-        <div class="body"><h3>Blast Orange</h3>
-          <div class="row"><span class="price">£30<small>£35 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/dRm5kE8FRbwGcKQ2nI3ks03">Buy now</a></div></div>
-      </article>
-      <article class="card"><span class="stamp label">Deluxe</span>
-        <img src="assets/p-blackred.webp" alt="Black and red sprayed can candle next to its stamped kraft tube" loading="lazy">
-        <div class="body"><h3>Scorched</h3>
-          <div class="row"><span class="price">£30<small>£35 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/9B6bJ25tF58i128bYi3ks04">Buy now</a></div></div>
-      </article>
-      <article class="card">
-        <img src="assets/p-blue.webp" alt="Blue and rust sprayed can candle with a grenade stencil, shown sitting in its open tube" loading="lazy">
-        <div class="body"><h3>Rust &amp; Sky</h3>
-          <div class="row"><span class="price">£20<small>£25 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/bJedRacW78ku5iofau3ks05">Buy now</a></div></div>
-      </article>
-      <article class="card">
-        <img src="assets/p-purple.webp" alt="Purple-to-blue fade can candle with a black grenade stencil, beside its kraft tube" loading="lazy">
-        <div class="body"><h3>Night Shift</h3>
-          <div class="row"><span class="price">£20<small>£25 boxed</small></span><a class="buy tag label" href="https://buy.stripe.com/7sYbJ27BN8kuaCIbYi3ks06">Buy now</a></div></div>
-      </article>
-    </div>
-    <div class="facts label"><span><b>Stock</b>42 in the shed</span><span><b>UK post</b>£7.50</span><span><b>Collect</b>free at the market stall</span><span><b>Packed</b>in a stamped kraft tube</span></div>
+<!-- /MG26 -->
     <div class="pack">
       <span class="stamp-hersham" role="img" aria-label="Hand poured in Hersham"></span>
       <div class="pack-shots">
