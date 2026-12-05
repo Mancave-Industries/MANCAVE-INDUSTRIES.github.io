@@ -22,6 +22,6 @@ jobs:
           if git diff --quiet; then echo "nothing new"; exit 0; fi
           git config user.name "MCI stock bot"
           git config user.email "noreply@mancaveindustries.store"
-          git add index.html data/mg26.json
+          git add index.html data/mg26.json data/glass.json
           git commit -m "Mark sold ManGrenades"
           git push

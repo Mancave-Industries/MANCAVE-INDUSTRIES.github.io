@@ -17,7 +17,7 @@ while url:
     page = get(url)
     for pl in page["data"]:
         md = pl.get("metadata") or {}
-        if md.get("group") != "can-2026-12" or not md.get("code"):
+        if md.get("group") not in ("can-2026-12", "glass-2026-12") or not md.get("code"):
             continue
         cs = (pl.get("restrictions") or {}).get("completed_sessions") or {}
         if not pl.get("active") or (cs.get("limit") and cs.get("count", 0) >= cs["limit"]):
@@ -30,15 +30,18 @@ for code in sorted(sold):
     pat = re.compile(r'<article class="mg" data-code="%s">(.*?)<a class="buy tag label" href="[^"]*">Buy now</a>' % re.escape(code), re.S)
     new = pat.sub(lambda m: '<article class="mg sold" data-code="%s">%s<span class="sold-tag label">Sold</span>' % (code, m.group(1)), new)
 
-data = json.load(open("data/mg26.json"))
-changed_json = False
-for it in data:
-    if it["code"] in sold and not it.get("sold"):
-        it["sold"] = True
-        changed_json = True
+changed_json = []
+for jf in ("data/mg26.json", "data/glass.json"):
+    data = json.load(open(jf))
+    hit = False
+    for it in data:
+        if it["code"] in sold and not it.get("sold"):
+            it["sold"] = True
+            hit = True
+    if hit:
+        json.dump(data, open(jf, "w"), indent=1)
+        changed_json.append(jf)
 
 if new != html:
     open("index.html", "w", encoding="utf-8").write(new)
-if changed_json:
-    json.dump(data, open("data/mg26.json", "w"), indent=1)
 print("sold:", ", ".join(sorted(sold)) or "none", "| page changed:", new != html)

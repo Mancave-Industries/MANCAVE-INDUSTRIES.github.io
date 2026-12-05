@@ -1,0 +1,82 @@
+[
+ {
+  "code": "MNGRND-00113",
+  "name": "Rebel IPA",
+  "img": "assets/glass/mngrnd-00113.webp",
+  "img2": null,
+  "price": 45,
+  "link": "https://buy.stripe.com/8x23cw7BNasCcKQe6q3ks0D"
+ },
+ {
+  "code": "MNGRND-00111",
+  "name": "Guinness",
+  "img": "assets/glass/mngrnd-00111.webp",
+  "img2": null,
+  "price": 45,
+  "link": "https://buy.stripe.com/8x2bJ29JVgR0bGM4vQ3ks0E"
+ },
+ {
+  "code": "MNGRND-00114",
+  "name": "Guinness",
+  "img": "assets/glass/mngrnd-00114.webp",
+  "img2": null,
+  "price": 45,
+  "link": "https://buy.stripe.com/4gM00k2ht0S25iobYi3ks0F"
+ },
+ {
+  "code": "MNGRND-0085",
+  "name": "Guinness",
+  "img": "assets/glass/mngrnd-0085.webp",
+  "img2": null,
+  "price": 45,
+  "link": "https://buy.stripe.com/bJe5kE2ht1W6cKQbYi3ks0G"
+ },
+ {
+  "code": "MNGRND-0083",
+  "name": "Guinness",
+  "img": "assets/glass/mngrnd-0083.webp",
+  "img2": null,
+  "price": 45,
+  "link": "https://buy.stripe.com/14A7sM6xJcAK6ms1jE3ks0H"
+ },
+ {
+  "code": "MNGRND-0075",
+  "name": "Whitley Neill gin",
+  "img": "assets/glass/mngrnd-0075.webp",
+  "img2": "assets/glass/mngrnd-0075-b.webp",
+  "price": 45,
+  "link": "https://buy.stripe.com/cNifZi09l9oy8uA3rM3ks0I"
+ },
+ {
+  "code": "MNGRND-0081",
+  "name": "Birra Moretti",
+  "img": "assets/glass/mngrnd-0081.webp",
+  "img2": "assets/glass/mngrnd-0081-b.webp",
+  "price": 45,
+  "link": "https://buy.stripe.com/7sY3cw4pB0S2128aUe3ks0J"
+ },
+ {
+  "code": "MNGRND-0086",
+  "name": "Cruzcampo",
+  "img": "assets/glass/mngrnd-0086.webp",
+  "img2": "assets/glass/mngrnd-0086-b.webp",
+  "price": 45,
+  "link": "https://buy.stripe.com/00w7sMcW7dEO7qw3rM3ks0K"
+ },
+ {
+  "code": "MNGRND-0084",
+  "name": "Wingman",
+  "img": "assets/glass/mngrnd-0084.webp",
+  "img2": "assets/glass/mngrnd-0084-b.webp",
+  "price": 45,
+  "link": "https://buy.stripe.com/5kQbJ28FRbwGbGM4vQ3ks0L"
+ },
+ {
+  "code": "MNGRND-0076",
+  "name": "Captain Morgan",
+  "img": "assets/glass/mngrnd-0076.webp",
+  "img2": "assets/glass/mngrnd-0076-b.webp",
+  "price": 45,
+  "link": "https://buy.stripe.com/aFa14of4fbwG8uA8M63ks0M"
+ }
+]
