@@ -1,0 +1,27 @@
+name: Mark sold ManGrenades
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mark-sold
+  cancel-in-progress: false
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Stripe and update page
+        env:
+          STRIPE_READ_KEY: ${{ secrets.STRIPE_READ_KEY }}
+        run: python3 tools/mark_sold.py
+      - name: Commit if anything sold
+        run: |
+          if git diff --quiet; then echo "nothing new"; exit 0; fi
+          git config user.name "MCI stock bot"
+          git config user.email "noreply@mancaveindustries.store"
+          git add index.html data/mg26.json
+          git commit -m "Mark sold ManGrenades"
+          git push
