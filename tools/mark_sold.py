@@ -4,7 +4,7 @@ import json, os, re, sys, urllib.request, base64
 
 KEY = os.environ.get("STRIPE_READ_KEY", "").strip()
 if not KEY:
-    sys.exit("STRIPE_READ_KEY not set")
+    print("STRIPE_READ_KEY not set yet - skipping"); sys.exit(0)
 
 def get(url):
     req = urllib.request.Request(url, headers={"Authorization": "Basic " + base64.b64encode((KEY + ":").encode()).decode()})
