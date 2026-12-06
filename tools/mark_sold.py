@@ -17,7 +17,7 @@ while url:
     page = get(url)
     for pl in page["data"]:
         md = pl.get("metadata") or {}
-        if md.get("group") not in ("can-2026-12", "glass-2026-12") or not md.get("code"):
+        if md.get("group") not in ("can-2026-12", "glass-2026-12", "art-2026-12") or not md.get("code"):
             continue
         cs = (pl.get("restrictions") or {}).get("completed_sessions") or {}
         if not pl.get("active") or (cs.get("limit") and cs.get("count", 0) >= cs["limit"]):
