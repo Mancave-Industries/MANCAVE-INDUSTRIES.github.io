@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>MCI // Transfer Factory</title>
+<meta name="theme-color" content="#11100f">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@700;900&family=Barlow:wght@400;600&family=Barlow+Condensed:wght@600;700&family=Anton&family=UnifrakturMaguntia&display=swap">
+<style>
+:root{color-scheme:dark;--wall:#11100f;--wall-2:#1c1a17;--line:#3a352f;--chalk:#f3eee6;--smoke:#a8a097;--acid:#b8ff37;--red:#ff5a4f;--amber:#ffc444;--good:#5fd38a;
+--stencil:"Big Shoulders Stencil Display","Arial Black",Impact,sans-serif;--label:"Barlow Condensed","Arial Narrow",sans-serif;--text:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+html{overflow-x:clip;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wall);color:var(--chalk);font:400 1rem/1.5 var(--text);padding:env(safe-area-inset-top,0) max(14px,env(safe-area-inset-right,0)) 0 max(14px,env(safe-area-inset-left,0))}
+main{max-width:1100px;margin:0 auto;padding:20px 0 30px}
+h1,h2{font-family:var(--stencil);font-weight:900;text-transform:uppercase;margin:0;line-height:.9}
+h1{font-size:clamp(2.6rem,11vw,4.6rem)}h2{font-size:1.6rem;margin-bottom:10px}
+.kicker,label>span{font:700 .78rem/1.2 var(--label);letter-spacing:.16em;text-transform:uppercase;color:var(--smoke)}
+.kicker{color:var(--acid)}
+p{margin:.5em 0}.muted{color:var(--smoke)}small{color:var(--smoke)}
+a{color:var(--acid)}
+.panel{background:var(--wall-2);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:block}
+select,textarea,input[type=text]{display:block;width:100%;margin-top:5px;padding:11px 10px;color:var(--chalk);background:#0b0a09;border:1px solid #555;border-radius:6px;font:16px/1.3 var(--text)}
+textarea{min-height:110px;resize:vertical}
+button,.btn{font:700 1rem/1 var(--label);letter-spacing:.06em;text-transform:uppercase;padding:13px 16px;min-height:46px;border:0;border-radius:6px;background:var(--acid);color:#111;cursor:pointer;margin:4px 6px 4px 0;text-decoration:none;display:inline-flex;align-items:center;gap:6px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button.secondary,.btn.secondary{background:#34302b;color:var(--chalk)}
+button.danger{background:#4a1d1a;color:#ffd5d0}
+button:disabled{opacity:.4;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+progress{width:100%;height:14px;accent-color:var(--acid);margin:8px 0}
+#status{font-weight:600}
+#log{white-space:pre-wrap;font-size:.82rem;max-height:160px;overflow:auto;background:#0b0a09;border-radius:6px;padding:8px;margin-top:8px}
+#log:empty{display:none}
+.err{color:var(--red)}.warn{color:var(--amber)}.ok{color:var(--good)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
+.check input{width:22px;height:22px;flex:none;accent-color:var(--acid);margin:0}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;padding:8px;background:#151311;display:flex;flex-direction:column;gap:4px;min-width:0}
+.card.off{opacity:.45}
+.card .thumb{display:block;width:100%;aspect-ratio:210/297;object-fit:contain;background:#fff;border-radius:3px;border:0;padding:0;margin:0;cursor:zoom-in}
+.card .thumb img{width:100%;height:100%;object-fit:contain;display:block}
+.card h3{font:700 .95rem/1.15 var(--label);margin:4px 0 0;text-transform:uppercase;letter-spacing:.03em;overflow-wrap:anywhere}
+.card p{font-size:.74rem;line-height:1.3;margin:0;overflow-wrap:anywhere;color:var(--smoke)}
+.badge{display:inline-block;font:700 .66rem/1 var(--label);letter-spacing:.08em;text-transform:uppercase;padding:3px 5px;border-radius:3px;background:#333;color:#fff}
+.badge.pd{background:#1f5133}.badge.cc{background:#5a4a12}.badge.nf{background:#6b1d18}.badge.own{background:#24395c}
+.card .acts{display:flex;flex-wrap:wrap;gap:4px;margin-top:auto}
+.card .acts button{font-size:.75rem;padding:8px 9px;min-height:36px;margin:0;flex:1 1 auto}
+.card .check{font-size:.8rem;padding:2px 0}
+.sticky{position:sticky;bottom:0;z-index:5;background:#11100fef;border-top:1px solid var(--line);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0));-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#count{font:700 1rem var(--label);letter-spacing:.05em;text-transform:uppercase}
+dialog{background:#000;border:0;padding:0;max-width:100vw;max-height:100vh;width:100%;height:100%;color:#fff}
+dialog::backdrop{background:#000d}
+dialog img{width:100%;height:calc(100% - 70px);object-fit:contain;background:#fff}
+dialog .row{padding:10px;justify-content:space-between}
+.hist li{margin:4px 0}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">ManCave Industries / Production tools</p>
+  <h1>Transfer Factory.</h1>
+  <p class="muted">Batch builder for A4 image transfers. It finds real images with source and licence records. It never generates or substitutes images.</p>
+
+  <section class="panel" aria-labelledby="h-build">
+    <h2 id="h-build">01 / Build a batch</h2>
+    <div class="grid">
+      <label><span>Collection</span><select id="category"></select></label>
+      <label><span>Batch size (pages)</span><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>150</option><option>250</option></select></label>
+      <label><span>Treatment</span><select id="style">
+        <option value="contrast">High contrast</option>
+        <option value="distressed" selected>Distressed screen print</option>
+        <option value="halftone">Halftone</option>
+        <option value="stencil">Stencil</option>
+        <option value="threshold">Pure black &amp; white</option>
+        <option value="gray">Greyscale</option>
+        <option value="original">Original colour</option></select></label>
+      <label><span>Image output</span><select id="orient">
+        <option value="normal">Normal (two-stage / gel plate)</option>
+        <option value="mirror" selected>Mirrored (direct transfer)</option>
+        <option value="negative">Negative</option>
+        <option value="mirror-negative">Mirrored + negative</option></select></label>
+      <label><span>Licence policy</span><select id="license">
+        <option value="open" selected>Public domain + CC BY / BY-SA</option>
+        <option value="pd">Public domain / CC0 only</option>
+        <option value="all">Any genuine image incl. non-free (rights clearance needed)</option></select></label>
+      <label><span>Page fit</span><select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page (crop)</option></select></label>
+      <label><span>Print resolution</span><select id="dpi"><option value="150" selected>150 dpi (best for big batches)</option><option value="200">200 dpi (sharper, heavier)</option></select></label>
+    </div>
+    <label style="margin-top:12px"><span>Custom subjects (one per line; replaces the collection when filled; start a line with TEXT: for MCI typography)</span>
+      <textarea id="custom" placeholder="George Best&#10;Ford Capri Mk1&#10;Metropolis film poster&#10;TEXT: Scroll on"></textarea></label>
+    <p><small>If a collection has fewer subjects than the batch size, it adds more genuine images of the same subjects (different photos or versions). It never pads with lookalikes.</small></p>
+    <div class="row">
+      <button id="start">Find images</button>
+      <button class="secondary" id="stop" disabled>Stop</button>
+      <button class="secondary" id="reset">Clear pack</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Ready.</p>
+    <progress id="progress" value="0" max="1"></progress>
+    <div id="log" aria-live="polite"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-own">
+    <h2 id="h-own">02 / Add your own images</h2>
+    <p class="muted">Licensed artwork, album covers or MCI originals from your phone. Files stay on this device.</p>
+    <input type="file" id="upload" accept="image/*" multiple>
+    <div class="row"><button class="secondary" id="apply">Re-apply current treatment to all pages</button></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-review">
+    <h2 id="h-review">03 / Review &amp; remove</h2>
+    <p class="muted">Search results are candidates, not verified identities. Tap a preview to enlarge it. Use <b>Next</b> to try another genuine image, and <b>Remove</b> to drop a page.</p>
+    <div class="row"><button class="secondary" id="dropoff">Remove unticked pages</button></div>
+    <div id="cards"></div>
+  </section>
+
+  <section class="panel" aria-labelledby="h-reg">
+    <h2 id="h-reg">04 / Source &amp; licence registers</h2>
+    <p class="muted">Every export saves its register on this device, separately from the PDF. Download the CSV or JSON and keep it with the print file.</p>
+    <ul class="hist" id="hist"></ul>
+  </section>
+
+  <p class="muted"><small>Images come from Wikimedia Commons, plus English Wikipedia when you choose the non-free policy. A licence record is not permission to sell: CC BY / BY-SA needs attribution, and non-free images, logos and posters usually need the rights holder's permission for commercial use. No AI-generated images are used.</small></p>
+</main>
+
+<section class="sticky">
+  <main style="padding:0">
+    <div id="count">0 pages</div>
+    <label class="check"><input id="review" type="checkbox"><span style="letter-spacing:0;text-transform:none;font:400 .9rem var(--text);color:var(--chalk)">I've reviewed the selected images and their usage rights.</span></label>
+    <div class="row">
+      <button id="pdf" disabled>Export A4 PDF</button>
+      <button id="csv" class="secondary" disabled>Source register (CSV)</button>
+    </div>
+  </main>
+</section>
+
+<dialog id="viewer"><img alt="Full page preview"><div class="row"><span id="vtitle"></span><button class="secondary" id="vclose">Close</button></div></dialog>
+
+<script src="catalog.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
