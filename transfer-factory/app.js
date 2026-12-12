@@ -13,15 +13,17 @@
 const PROXY = (new URLSearchParams(location.search).get('proxy') || window.MCI_TF_PROXY || '').replace(/\/$/, '');
 const COMMONS = 'https://commons.wikimedia.org/w/api.php';
 const ENWIKI = 'https://en.wikipedia.org/w/api.php';
-const CONCURRENCY = 3;
+const CONCURRENCY = 2;
 const MAX_PER_SUBJECT = 8;
 
 const $ = id => document.getElementById(id);
 const entries = [];            // pages in the pack, in order
 const subjectsState = new Map(); // subject key -> {candidates, used:Set}
-let busy = false, stopFlag = false, serial = 0, renderChain = Promise.resolve();
+let busy = false, stopFlag = false, serial = 0, renderChain = Promise.resolve(), rateStrikes = 0;
 
 class UserError extends Error {}
+class RateLimitError extends UserError {}
+const RATE_MSG = 'Wikimedia is refusing requests from this connection (too many requests). This usually happens with iCloud Private Relay or a VPN. In Safari, tap aA › Show IP Address (or turn off Private Relay or the VPN), or switch between Wi-Fi and mobile data, then tap Build again. Pages already found are kept.';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const strip = s => { const d = document.createElement('div'); d.innerHTML = s || ''; return d.textContent.replace(/\s+/g, ' ').trim(); };
@@ -45,6 +47,7 @@ function count() {
   $('count').textContent = `${sel.length} page${sel.length === 1 ? '' : 's'} selected · ${entries.length} in pack`;
   $('pdf').disabled = busy || !sel.length || !$('review').checked;
   $('csv').disabled = !entries.length;
+  $('exportbar').hidden = !entries.length;
   $('dropoff').disabled = busy || !entries.some(e => !e.selected);
 }
 function setBusy(v) {
@@ -61,9 +64,9 @@ Object.keys(CAT).forEach(k => $('category').add(new Option(k, k)));
 
 function parseLine(line, cat) {
   const text = /^TEXT:/i.test(line);
-  const name = line.replace(/^TEXT:\s*/i, '').trim();
-  const q = cat && CAT[cat] ? CAT[cat].q : '';
-  return { name, text, query: text ? null : name + q, masthead: text && cat === 'Newspapers', category: cat || 'Custom' };
+  let name = line.replace(/^TEXT:\s*/i, '').trim(), category = cat || 'Custom';
+  if (!cat && !text && /\s+(film )?poster$/i.test(name)) { name = name.replace(/\s+(film )?poster$/i, ''); category = 'Film posters'; }
+  return { name, text, masthead: text && cat === 'Newspapers', category };
 }
 function subjectList() {
   const custom = $('custom').value.split('\n').map(s => s.trim()).filter(Boolean);
@@ -87,14 +90,15 @@ async function robustFetch(url, label, kind) {
     try {
       r = await fetch(target, { signal: AbortSignal.timeout ? AbortSignal.timeout(30000) : undefined, credentials: 'omit' });
     } catch (e) {
-      if (!navigator.onLine) throw new UserError('This device is offline. Reconnect and press Find images again: pages found so far are kept.');
+      if (!navigator.onLine) throw new UserError('This device is offline. Reconnect and tap Build again: pages found so far are kept.');
       lastErr = e.name === 'TimeoutError' ? `${label} took longer than 30 s to answer` : `${label} could not be reached (network error or content blocker)`;
       if (direct && PROXY) { direct = false; log(`${lastErr}; retrying via MCI server`, 'warn'); continue; }
       await wait(1000 * (attempt + 1));
       continue;
     }
+    if (r.status === 429 && ++rateStrikes >= 6) throw new RateLimitError(RATE_MSG);
     if (r.status === 429 || r.status >= 500) {
-      const s = Math.min(30, +r.headers.get('retry-after') || 2 ** attempt * 2);
+      const s = Math.min(15, +r.headers.get('retry-after') || 2 ** attempt * 2);
       lastErr = `${label} is busy (HTTP ${r.status})`;
       log(`${lastErr}; waiting ${s}s before retrying`, 'warn');
       await wait(s * 1000);
@@ -102,6 +106,7 @@ async function robustFetch(url, label, kind) {
     }
     if ((r.status === 403 || r.status === 0) && direct && PROXY) { direct = false; log(`${label} refused the browser (HTTP ${r.status}); retrying via MCI server`, 'warn'); continue; }
     if (!r.ok) throw new UserError(`${label} returned HTTP ${r.status}`);
+    if (kind === 'api') rateStrikes = 0;
     return r;
   }
   throw new UserError(`${lastErr || label + ' failed'}. Gave up after 5 attempts. Try a smaller batch, or try again in a minute.`);
@@ -129,52 +134,103 @@ function allowed(cls, policy) {
   return cls === 'pd' || cls === 'cc';
 }
 
-/* ---------- Image search ---------- */
-async function searchCommons(query, s) {
-  const data = await api(COMMONS, {
-    action: 'query', generator: 'search', gsrsearch: query, gsrnamespace: '6', gsrlimit: '20',
-    prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(s.W),
-    iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist|Credit|ImageDescription|AttributionRequired|NonFree|DateTimeOriginal'
-  }, 'Wikimedia Commons');
-  let excluded = 0;
-  const out = (data.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99)).flatMap(p => {
-    const i = p.imageinfo?.[0];
-    if (!i || !/^image\/(jpeg|png|gif|webp|tiff|svg\+xml)/.test(i.mime) || !i.thumburl) return [];
-    if (Math.max(i.width, i.height) < 500) return [];
-    const m = i.extmetadata || {}, license = strip(m.LicenseShortName?.value) || 'Unknown';
-    const cls = classify(license, m.NonFree?.value === 'true');
-    if (!allowed(cls, s.policy)) { excluded++; return []; }
-    return [{ source: 'Wikimedia Commons', title: p.title.replace(/^File:/, ''), src: i.thumburl, page: i.descriptionurl, license, licenseUrl: m.LicenseUrl?.value || '', cls,
-      creator: strip(m.Artist?.value), credit: strip(m.Credit?.value), date: strip(m.DateTimeOriginal?.value), width: i.width, height: i.height }];
-  });
-  return { out, excluded };
+/* ---------- Image retrieval ----------
+ * 1. Find the subject's English Wikipedia article. Its main image is the real
+ *    poster / logo / car / band / person (pilicense=any keeps non-free posters).
+ * 2. Only if more pages are needed: that subject's Wikimedia Commons category
+ *    (every file in it is of that subject), then a quoted Commons search.
+ * Newspapers are file-based: Commons search for genuine front pages.
+ */
+const MODES = {
+  'Film posters': { kind: 'film' },
+  'Bands': { kind: 'article', hint: ' band' },
+  'Brands': { kind: 'article', hint: ' company', extraQ: ' logo' },
+  'Iconic cars': { kind: 'article', hint: ' car' },
+  'People': { kind: 'article', hint: '' },
+  'Newspapers': { kind: 'files' },
+  'Custom': { kind: 'article', hint: '' }
+};
+const IIP = { prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist|Credit|NonFree|DateTimeOriginal' };
+const thumbW = s => String(s.W <= 1280 ? 1280 : 1920); // Wikimedia only serves standard thumbnail widths
+const modeOf = sub => MODES[sub.category] || MODES.Custom;
+const hasProp = (p, k) => !!p.pageprops && Object.prototype.hasOwnProperty.call(p.pageprops, k);
+
+function toCand(p, source) {
+  const i = p.imageinfo?.[0];
+  if (!i || !/^image\//.test(i.mime) || !i.thumburl) return null;
+  if (Math.max(i.width, i.height) < 300) return null;
+  const local = /\/wikipedia\/en\//.test(i.url), m = i.extmetadata || {};
+  const license = strip(m.LicenseShortName?.value) || (local ? 'Non-free (see file page)' : 'See file page');
+  return { source, title: p.title.replace(/^File:/, ''), src: i.thumburl, page: i.descriptionurl, license, licenseUrl: m.LicenseUrl?.value || '',
+    cls: classify(license, m.NonFree?.value === 'true' || (local && !m.LicenseShortName)), creator: strip(m.Artist?.value), credit: strip(m.Credit?.value),
+    date: strip(m.DateTimeOriginal?.value), width: i.width, height: i.height };
 }
-async function searchWikipediaLead(query, s) {
-  const q = query.replace(/\s+(film )?poster$/i, ' film').replace(/\s+logo$/i, '');
-  const d = await api(ENWIKI, { action: 'query', generator: 'search', gsrsearch: q, gsrlimit: '1', prop: 'pageimages', piprop: 'name' }, 'Wikipedia');
-  const p = d.query?.pages?.[0];
-  if (!p?.pageimage) return [];
-  const f = await api(ENWIKI, { action: 'query', titles: 'File:' + p.pageimage, prop: 'imageinfo', iiprop: 'url|size|mime|extmetadata', iiurlwidth: String(s.W),
-    iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist|Credit|NonFree' }, 'Wikipedia');
-  const i = f.query?.pages?.[0]?.imageinfo?.[0];
-  if (!i?.thumburl) return [];
-  const m = i.extmetadata || {}, license = strip(m.LicenseShortName?.value) || 'Non-free (see file page)';
-  return [{ source: 'English Wikipedia (lead image of “' + p.title + '”)', title: p.pageimage, src: i.thumburl, page: i.descriptionurl, license, licenseUrl: m.LicenseUrl?.value || '',
-    cls: classify(license, m.NonFree?.value === 'true' || !/commons/.test(i.url) ), creator: strip(m.Artist?.value), credit: strip(m.Credit?.value), width: i.width, height: i.height }];
+async function findArticle(sub) {
+  const m = modeOf(sub), name = sub.name, y = name.match(/^(.*?)\s+((?:18|19|20)\d\d)$/);
+  const tries = m.kind === 'film' ? (y ? [`${y[1]} (${y[2]} film)`, `${y[1]} (film)`, y[1]] : [`${name} (film)`, name]) : [name];
+  const common = { prop: 'pageimages|pageprops', piprop: 'name', pilicense: 'any', ppprop: 'disambiguation', redirects: '1' };
+  const d = await api(ENWIKI, { action: 'query', titles: tries.join('|'), ...common }, 'Wikipedia');
+  const resolve = t => { for (const n of d.query?.normalized || []) if (n.from === t) t = n.to; for (const r of d.query?.redirects || []) if (r.from === t) t = r.to; return t; };
+  const pages = d.query?.pages || [];
+  for (const t of tries) {
+    const p = pages.find(p => p.title === resolve(t));
+    if (p && !p.missing && !p.invalid && !hasProp(p, 'disambiguation') && p.pageimage) return p;
+  }
+  const q = m.kind === 'film' ? (y ? `${y[1]} ${y[2]} film` : `${name} film`) : name + (m.hint || '');
+  const s = await api(ENWIKI, { action: 'query', generator: 'search', gsrsearch: q, gsrlimit: '5', ...common }, 'Wikipedia');
+  return (s.query?.pages || []).sort((a, b) => a.index - b.index).find(p => !hasProp(p, 'disambiguation') && p.pageimage) || null;
+}
+async function leadImage(art, s) {
+  const d = await api(ENWIKI, { action: 'query', titles: 'File:' + art.pageimage, ...IIP, iiurlwidth: thumbW(s) }, 'Wikipedia');
+  return (d.query?.pages || []).map(p => toCand(p, `Wikipedia: main image of “${art.title}”`)).filter(Boolean);
+}
+async function commonsCategory(cat, s) {
+  const d = await api(COMMONS, { action: 'query', generator: 'categorymembers', gcmtitle: 'Category:' + cat, gcmtype: 'file', gcmlimit: '40', ...IIP, iiurlwidth: thumbW(s) }, 'Wikimedia Commons');
+  return (d.query?.pages || []).map(p => toCand(p, `Wikimedia Commons: category “${cat}”`)).filter(Boolean);
+}
+async function commonsSearch(q, s) {
+  const d = await api(COMMONS, { action: 'query', generator: 'search', gsrsearch: q, gsrnamespace: '6', gsrlimit: '20', ...IIP, iiurlwidth: thumbW(s) }, 'Wikimedia Commons');
+  return (d.query?.pages || []).sort((a, b) => (a.index || 99) - (b.index || 99)).map(p => toCand(p, 'Wikimedia Commons search')).filter(Boolean);
+}
+const stateKey = (sub, s) => [sub.category, sub.name, s.policy, s.W].join('|');
+function addCands(st, list, s) {
+  for (const c of list) {
+    if (st.candidates.some(x => x.src === c.src)) continue;
+    if (!allowed(c.cls, s.policy)) { st.excluded++; continue; }
+    st.candidates.push(c);
+  }
+}
+const usedSrc = src => entries.some(e => e.cand?.src === src);
+function takeNext(st) {
+  while (st.next < st.candidates.length) { const c = st.candidates[st.next++]; if (!usedSrc(c.src)) return c; }
+  return null;
 }
 async function candidatesFor(sub, s) {
-  const key = sub.query + '|' + s.policy + '|' + s.W;
+  const key = stateKey(sub, s);
   if (subjectsState.has(key)) return subjectsState.get(key);
-  let { out, excluded } = await searchCommons(sub.query, s);
-  if (s.policy === 'all') {
-    try { const lead = await searchWikipediaLead(sub.query, s); out = [...lead, ...out]; }
-    catch (e) { log(`${sub.name}: Wikipedia lookup failed (${e.message}); using Commons only`, 'warn'); }
+  const st = { sub, candidates: [], excluded: 0, next: 0, extrasDone: false, article: null };
+  const m = modeOf(sub);
+  if (m.kind === 'files') { addCands(st, await commonsSearch(sub.name, s), s); st.extrasDone = true; }
+  else {
+    st.article = await findArticle(sub);
+    if (st.article) addCands(st, await leadImage(st.article, s), s);
+    else { addCands(st, await commonsSearch(sub.name + (m.extraQ || ''), s), s); st.extrasDone = true; st.noArticle = true; }
   }
-  const seen = new Set(entries.map(e => e.cand?.src));
-  out = out.filter(c => !seen.has(c.src) && (seen.add(c.src), true)).slice(0, MAX_PER_SUBJECT);
-  const st = { candidates: out, excluded, next: 0 };
   subjectsState.set(key, st);
   return st;
+}
+async function ensureExtras(st, s) {
+  if (st.extrasDone) return;
+  st.extrasDone = true;
+  const m = modeOf(st.sub), t = st.article.title;
+  if (m.kind === 'film') {
+    const list = await commonsSearch(`"${t.replace(/ \(.*\)$/, '')}" poster`, s);
+    addCands(st, list.filter(c => /poster|affiche|plakat|lobby card/i.test(c.title)), s);
+    return;
+  }
+  const before = st.candidates.length;
+  try { addCands(st, await commonsCategory(t, s), s); } catch (e) { log(`${st.sub.name}: Commons category unavailable (${e.message})`, 'warn'); }
+  if (st.candidates.length - before < 4) addCands(st, await commonsSearch(`"${t.replace(/ \(.*\)$/, '')}"${m.extraQ || ''}`, s), s);
 }
 
 /* ---------- Image loading ---------- */
@@ -376,7 +432,7 @@ function draw(e) {
   if (!el) { el = document.createElement('article'); el.className = 'card'; el.id = 'c' + e.id; el.dataset.id = e.id; $('cards').append(el); }
   el.classList.toggle('off', !e.selected);
   const c = e.cand, st = e.stateKey && subjectsState.get(e.stateKey);
-  const more = st && st.next < st.candidates.length;
+  const more = st && (!st.extrasDone || st.candidates.slice(st.next).some(c => !usedSrc(c.src)));
   el.innerHTML = `
     ${e.thumbUrl ? `<button class="thumb" data-act="view" aria-label="Enlarge ${esc(e.name)}"><img alt="" src="${e.thumbUrl}"></button>` : `<p class="err">${esc(e.error || 'Not rendered')}</p>`}
     <h3>${esc(e.name)}</h3>
@@ -404,13 +460,19 @@ $('cards').addEventListener('click', async ev => {
     $('viewer').querySelector('img').src = e.pageUrl; $('vtitle').textContent = e.name;
     $('viewer').showModal ? $('viewer').showModal() : window.open(e.pageUrl);
   } else if (act === 'next') {
-    const st = subjectsState.get(e.stateKey); btn.disabled = true;
+    const st = subjectsState.get(e.stateKey); if (!st) return;
+    btn.disabled = true; btn.textContent = 'Finding…';
     const prev = e.cand;
-    while (st.next < st.candidates.length) {
-      e.cand = st.candidates[st.next++];
-      try { await render(e); e.error = null; e.selected = true; break; }
-      catch (err) { log(`${e.name}: ${err.message}; trying the next image`, 'warn'); e.cand = prev; }
-    }
+    try {
+      for (;;) {
+        let c = takeNext(st);
+        if (!c && !st.extrasDone) { await ensureExtras(st, settings()); c = takeNext(st); }
+        if (!c) { status(`No more genuine images found for ${e.name}.`, 'warn'); break; }
+        e.cand = c;
+        try { await render(e); e.error = null; e.selected = true; break; }
+        catch (err) { log(`${e.name}: ${err.message}; trying another`, 'warn'); e.cand = prev; }
+      }
+    } catch (err) { status(`${e.name}: ${err.message}`, 'err'); }
     $('review').checked = false; draw(e); count();
   }
 });
@@ -426,68 +488,73 @@ async function addPage(fields) {
   return e;
 }
 async function runBatch() {
-  stopFlag = false; setBusy(true); $('review').checked = false; $('log').textContent = '';
+  stopFlag = false; rateStrikes = 0; setBusy(true); $('review').checked = false; $('log').textContent = '';
   const s = settings(), target = +$('size').value, subs = subjectList();
-  const have = new Set(entries.map(e => e.name));
-  const todo = subs.filter(x => !have.has(x.name));
-  if (!todo.length) { status('Every subject in this list is already in the pack. Clear the pack or add custom subjects.', 'warn'); setBusy(false); return; }
-  const perSubject = Math.min(MAX_PER_SUBJECT, Math.max(1, Math.ceil(target / todo.length)));
-  let made = 0, searched = 0, idx = 0; const misses = [];
+  const have = new Set(entries.map(e => e.category + '|' + e.name));
+  const todo = subs.filter(x => !have.has(x.category + '|' + x.name));
+  if (!todo.length) { status('Everything in this list is already in your pack. Tap “Clear pack” to start again.', 'warn'); setBusy(false); return; }
+  const imageSubs = todo.filter(x => !x.text).length;
+  // One image per subject when there are enough subjects; otherwise spread extra genuine photos across them.
+  const perSubject = Math.min(MAX_PER_SUBJECT, Math.max(1, Math.ceil(Math.max(0, target - (todo.length - imageSubs)) / Math.max(1, imageSubs))));
+  let made = 0, searched = 0, idx = 0, fatal = null; const misses = [];
   $('progress').max = target; $('progress').value = 0;
-  const upd = cur => status(`Searching ${Math.min(searched + 1, todo.length)}/${todo.length} subjects · ${made}/${target} pages ready${cur ? ' · ' + cur : ''}`);
+  const upd = cur => { $('progress').value = made; status(`${made} of ${target} pages ready · checked ${searched} of ${todo.length}${cur ? ' · now: ' + cur : ''}`); };
+  async function fill(sub, st, want) {
+    let got = 0;
+    while (got < want && made < target && !stopFlag) {
+      let cand = takeNext(st);
+      if (!cand && !st.extrasDone) { await ensureExtras(st, s); cand = takeNext(st); }
+      if (!cand) break;
+      made++;
+      try { await addPage({ name: sub.name, cand, stateKey: stateKey(sub, s), category: sub.category }); got++; }
+      catch (err) { made--; log(`${sub.name}: skipped “${cand.title}”: ${err.message}`, 'warn'); if (/^This device/.test(err.message)) throw err; }
+      upd(sub.name);
+    }
+    return got;
+  }
   async function worker() {
     while (!stopFlag && made < target && idx < todo.length) {
       const sub = todo[idx++]; upd(sub.name);
       try {
-        if (sub.text) { if (made < target) { made++; await addPage({ name: sub.name, text: true, masthead: sub.masthead, category: sub.category }); } }
+        if (sub.text) { made++; try { await addPage({ name: sub.name, text: true, masthead: sub.masthead, category: sub.category }); } catch (e) { made--; throw e; } }
         else {
-          const st = await candidatesFor(sub, s), key = sub.query + '|' + s.policy + '|' + s.W;
-          if (!st.candidates.length) {
-            const why = st.excluded ? `${st.excluded} image(s) found but excluded by the licence policy` : 'no matching image on Wikimedia';
+          const st = await candidatesFor(sub, s);
+          const got = await fill(sub, st, perSubject);
+          if (!got && !stopFlag && made < target) {
+            const why = st.excluded ? `found ${st.excluded} image(s), but your licence setting excludes them` : st.noArticle ? 'no Wikipedia article or Wikimedia image found: check the spelling' : 'no usable image found';
             misses.push(sub.name); log(`✗ ${sub.name}: ${why}`, 'err');
           }
-          let got = 0;
-          while (got < perSubject && made < target && st.next < st.candidates.length && !stopFlag) {
-            const cand = st.candidates[st.next++];
-            made++;
-            try { await addPage({ name: sub.name, cand, stateKey: key, category: sub.category }); got++; }
-            catch (err) { made--; log(`${sub.name}: “${cand.title}” skipped: ${err.message}`, 'warn'); if (err.message.startsWith('This device')) throw err; }
-            $('progress').value = made; upd(sub.name);
-          }
-          if (st.candidates.length && !got) { misses.push(sub.name); log(`✗ ${sub.name}: every candidate failed to load`, 'err'); }
         }
       } catch (err) {
         if (err.message === 'Stopped') break;
+        if (err instanceof RateLimitError || /offline|out of memory/.test(err.message)) { fatal = err.message; stopFlag = true; break; }
         misses.push(sub.name); log(`✗ ${sub.name}: ${err.message}`, 'err');
-        if (/offline|out of memory/.test(err.message)) { stopFlag = true; status(err.message, 'err'); }
       }
-      searched++; $('progress').value = made; upd();
+      searched++; upd();
     }
   }
   try {
     await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-    // Second pass: top up from subjects that still have unused genuine candidates.
+    // Still short? Add more genuine photos of the subjects already found, round-robin.
     let progressed = true;
     while (!stopFlag && made < target && progressed) {
       progressed = false;
       for (const sub of todo) {
         if (stopFlag || made >= target || sub.text) continue;
-        const key = sub.query + '|' + s.policy + '|' + s.W, st = subjectsState.get(key);
-        if (!st || st.next >= st.candidates.length) continue;
-        const cand = st.candidates[st.next++];
-        status(`Topping up: ${made}/${target} pages · ${sub.name}`);
-        try { await addPage({ name: sub.name, cand, stateKey: key, category: sub.category }); made++; progressed = true; }
-        catch (err) { log(`${sub.name}: “${cand.title}” skipped: ${err.message}`, 'warn'); progressed = true; }
-        $('progress').value = made;
+        const st = subjectsState.get(stateKey(sub, s));
+        if (!st || (st.next >= st.candidates.length && st.extrasDone)) continue;
+        try { if (await fill(sub, st, 1)) progressed = true; else if (!st.extrasDone || st.next < st.candidates.length) progressed = true; }
+        catch (err) { if (err instanceof RateLimitError) { fatal = err.message; stopFlag = true; } else log(`${sub.name}: ${err.message}`, 'warn'); }
       }
     }
-  }
-  finally {
-    setBusy(false);
-    const short = made < target;
-    const msg = stopFlag ? `Stopped. ${made} pages kept.`
-      : `${made} of ${target} pages built from ${searched} subjects.` + (short ? ` The list ran out of eligible genuine images: add more subjects or choose a wider licence policy.` : '') + (misses.length ? ` ${misses.length} subject(s) had nothing usable (see log).` : '');
-    status(msg + ' Review the pages, then export.', short || misses.length ? 'warn' : 'ok');
+  } finally {
+    setBusy(false); upd();
+    if (fatal) status(`${made} pages kept. ${fatal}`, 'err');
+    else if (stopFlag) status(`Stopped. ${made} pages kept.`, 'warn');
+    else if (made < target) {
+      const textOnly = todo.every(x => x.text);
+      status(`${made} of ${target} pages: ` + (textOnly ? `this collection only has ${todo.length} designs.` : `there weren't enough genuine images for this list${s.policy !== 'all' ? ' with your licence setting (try “Any genuine image” under More options)' : ''}. Add more subjects or pick another collection.`) + (misses.length ? ` ${misses.length} subject(s) found nothing; see the list below.` : ''), 'warn');
+    } else status(`Done: ${made} pages ready. Check them below, untick or remove any you don't want, then tick the box and export the PDF.`, 'ok');
   }
 }
 $('start').onclick = runBatch;
@@ -612,7 +679,20 @@ $('pdf').onclick = async () => {
 };
 $('csv').onclick = () => save(new Blob([toCSV(registerRows(entries))], { type: 'text/csv;charset=utf-8' }), 'MCI_Source_Register.csv');
 
-drawHistory(); count();
+function plan() {
+  const subs = subjectList(), n = +$('size').value, custom = $('custom').value.trim().length > 0;
+  const textN = subs.filter(x => x.text).length, imgN = subs.length - textN, c = $('category').value;
+  let msg, warn = false;
+  const what = custom ? `your own list (${subs.length} line${subs.length === 1 ? '' : 's'}; the collection menu is ignored)` : c === 'Mixed collection' ? 'a mix of every collection' : c;
+  if (!imgN) { msg = `You'll get ${Math.min(n, textN)} lettering design${textN === 1 ? '' : 's'} from ${what}.`; if (n > textN) { msg += ` This list only has ${textN}, so you can't get ${n}.`; warn = true; } }
+  else if (c === 'Film posters' && !custom) msg = `You'll get ${n} film posters: the real poster of ${Math.min(n, imgN)} different films (${imgN} in the list).`;
+  else if (imgN >= n) msg = `You'll get ${n} pages: one real image each of ${n} subjects from ${what}.`;
+  else msg = `You'll get up to ${n} pages from ${what}: ${imgN} subjects, so about ${Math.ceil(n / imgN)} different real photos of each.`;
+  $('plan').textContent = msg; $('plan').classList.toggle('warn', warn);
+  if (custom) $('customBox').open = true;
+}
+['category', 'size', 'custom'].forEach(id => $(id).addEventListener('input', plan));
+plan(); drawHistory(); count();
 window.addEventListener('beforeunload', ev => { if (entries.length) { ev.preventDefault(); ev.returnValue = ''; } });
 // test hook
 window.__tf = { entries, buildPDF, settings };

@@ -61,44 +61,67 @@ dialog::backdrop{background:#000d}
 dialog img{width:100%;height:calc(100% - 70px);object-fit:contain;background:#fff}
 dialog .row{padding:10px;justify-content:space-between}
 .hist li{margin:4px 0}
+.howto ol{margin:0;padding-left:1.3em}.howto li{margin:4px 0}
+.plan{background:#0b0a09;border-left:4px solid var(--acid);padding:10px 12px;border-radius:4px;font-weight:600}
+.plan.warn{border-color:var(--amber)}
+details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--acid);padding:8px 0}
 </style>
 </head>
 <body>
 <main>
   <p class="kicker">ManCave Industries / Production tools</p>
   <h1>Transfer Factory.</h1>
-  <p class="muted">Batch builder for A4 image transfers. It finds real images with source and licence records. It never generates or substitutes images.</p>
+  <p class="muted">Pick a collection and a number. It finds the real images (actual posters, logos, cars, bands, people), treats them for transfer, and gives you one A4 PDF plus a separate source and licence list. It never makes up or AI-generates images.</p>
+
+  <section class="panel howto">
+    <h2>How to use it</h2>
+    <ol>
+      <li><b>Pick a collection</b> and <b>how many pages</b> you want.</li>
+      <li>Pick a <b>look</b> (distressed, halftone…) and <b>mirrored</b> if you're transferring face-down.</li>
+      <li>Tap <b>Build my pack</b> and wait for the bar to fill. Each page appears below as it's found.</li>
+      <li>Scroll through: tap a page to see it big, <b>Next image</b> to swap it, <b>Remove</b> to bin it.</li>
+      <li>Tick “I've reviewed…” at the bottom and tap <b>Export A4 PDF</b>.</li>
+    </ol>
+  </section>
 
   <section class="panel" aria-labelledby="h-build">
-    <h2 id="h-build">01 / Build a batch</h2>
+    <h2 id="h-build">01 / Build a pack</h2>
     <div class="grid">
       <label><span>Collection</span><select id="category"></select></label>
-      <label><span>Batch size (pages)</span><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>150</option><option>250</option></select></label>
-      <label><span>Treatment</span><select id="style">
+      <label><span>How many pages</span><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>150</option><option>250</option></select></label>
+      <label><span>Look</span><select id="style">
         <option value="contrast">High contrast</option>
         <option value="distressed" selected>Distressed screen print</option>
-        <option value="halftone">Halftone</option>
+        <option value="halftone">Halftone dots</option>
         <option value="stencil">Stencil</option>
         <option value="threshold">Pure black &amp; white</option>
         <option value="gray">Greyscale</option>
         <option value="original">Original colour</option></select></label>
-      <label><span>Image output</span><select id="orient">
-        <option value="normal">Normal (two-stage / gel plate)</option>
-        <option value="mirror" selected>Mirrored (direct transfer)</option>
+      <label><span>Image direction</span><select id="orient">
+        <option value="normal">Normal</option>
+        <option value="mirror" selected>Mirrored (for face-down transfer)</option>
         <option value="negative">Negative</option>
         <option value="mirror-negative">Mirrored + negative</option></select></label>
-      <label><span>Licence policy</span><select id="license">
-        <option value="open" selected>Public domain + CC BY / BY-SA</option>
-        <option value="pd">Public domain / CC0 only</option>
-        <option value="all">Any genuine image incl. non-free (rights clearance needed)</option></select></label>
-      <label><span>Page fit</span><select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page (crop)</option></select></label>
-      <label><span>Print resolution</span><select id="dpi"><option value="150" selected>150 dpi (best for big batches)</option><option value="200">200 dpi (sharper, heavier)</option></select></label>
     </div>
-    <label style="margin-top:12px"><span>Custom subjects (one per line; replaces the collection when filled; start a line with TEXT: for MCI typography)</span>
-      <textarea id="custom" placeholder="George Best&#10;Ford Capri Mk1&#10;Metropolis film poster&#10;TEXT: Scroll on"></textarea></label>
-    <p><small>If a collection has fewer subjects than the batch size, it adds more genuine images of the same subjects (different photos or versions). It never pads with lookalikes.</small></p>
+    <p id="plan" class="plan"></p>
+    <details>
+      <summary>More options</summary>
+      <div class="grid" style="margin-top:10px">
+        <label><span>Which images</span><select id="license">
+          <option value="all" selected>Any genuine image (licence recorded)</option>
+          <option value="open">Free licences only (public domain + CC BY/BY-SA)</option>
+          <option value="pd">Public domain only</option></select></label>
+        <label><span>Page fit</span><select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page (crop)</option></select></label>
+        <label><span>Print resolution</span><select id="dpi"><option value="150" selected>150 dpi (best for big packs)</option><option value="200">200 dpi (sharper, heavier)</option></select></label>
+      </div>
+    </details>
+    <details id="customBox">
+      <summary>Use my own list instead</summary>
+      <label style="margin-top:10px"><span>One subject per line. While this box has text, it replaces the collection above. Start a line with TEXT: for a lettering-only design.</span>
+        <textarea id="custom" placeholder="George Best&#10;Ford Capri&#10;Alien film poster&#10;TEXT: Scroll on"></textarea></label>
+    </details>
     <div class="row">
-      <button id="start">Find images</button>
+      <button id="start">Build my pack</button>
       <button class="secondary" id="stop" disabled>Stop</button>
       <button class="secondary" id="reset">Clear pack</button>
     </div>
@@ -127,10 +150,10 @@ dialog .row{padding:10px;justify-content:space-between}
     <ul class="hist" id="hist"></ul>
   </section>
 
-  <p class="muted"><small>Images come from Wikimedia Commons, plus English Wikipedia when you choose the non-free policy. A licence record is not permission to sell: CC BY / BY-SA needs attribution, and non-free images, logos and posters usually need the rights holder's permission for commercial use. No AI-generated images are used.</small></p>
+  <p class="muted"><small>Images come from Wikipedia and Wikimedia Commons. A licence record is not permission to sell: CC BY / BY-SA needs attribution, and non-free images, logos and posters usually need the rights holder's permission for commercial use. No AI-generated images are used.</small></p>
 </main>
 
-<section class="sticky">
+<section class="sticky" id="exportbar" hidden>
   <main style="padding:0">
     <div id="count">0 pages</div>
     <label class="check"><input id="review" type="checkbox"><span style="letter-spacing:0;text-transform:none;font:400 .9rem var(--text);color:var(--chalk)">I've reviewed the selected images and their usage rights.</span></label>
