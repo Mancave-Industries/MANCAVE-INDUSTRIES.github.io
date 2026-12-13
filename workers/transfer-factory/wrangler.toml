@@ -1,0 +1,14 @@
+# MCI Transfer Factory API (Cloudflare Worker)
+# Secrets (set in the Cloudflare dashboard or with `wrangler secret put NAME`):
+#   ANTHROPIC_API_KEY  - Claude: plans briefs into searches and visually checks every image
+#   BRAVE_API_KEY      - Brave Search API: web image search
+#   ACCESS_CODE        - shared code the Transfer Factory page must send (stops strangers spending your API credit)
+#   SIGNING_SECRET     - any long random string; signs image-proxy links
+name = "mci-transfer-factory-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://mancaveindustries.store,https://www.mancaveindustries.store"

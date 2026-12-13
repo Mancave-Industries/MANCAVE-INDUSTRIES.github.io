@@ -64,6 +64,12 @@ dialog .row{padding:10px;justify-content:space-between}
 .howto ol{margin:0;padding-left:1.3em}.howto li{margin:4px 0}
 .plan{background:#0b0a09;border-left:4px solid var(--acid);padding:10px 12px;border-radius:4px;font-weight:600}
 .plan.warn{border-color:var(--amber)}
+.plan{font-weight:400;margin-top:10px;max-height:60vh;overflow:auto}
+.pi{display:flex;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line)}
+.ps{flex:1;min-width:0}.ps b{display:block;overflow-wrap:anywhere}.ps small{display:block;font-size:.78rem;line-height:1.25}
+.pc{display:flex;align-items:center;gap:2px}.pc b{min-width:2ch;text-align:center}
+.pc button{min-height:38px;padding:8px 11px;margin:0}
+.badge.unknown{background:#5c3c12}.badge.text{background:#333}
 details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);letter-spacing:.08em;text-transform:uppercase;color:var(--acid);padding:8px 0}
 </style>
 </head>
@@ -71,24 +77,36 @@ details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);lett
 <main>
   <p class="kicker">ManCave Industries / Production tools</p>
   <h1>Transfer Factory.</h1>
-  <p class="muted">Pick a collection and a number. It finds the real images (actual posters, logos, cars, bands, people), treats them for transfer, and gives you one A4 PDF plus a separate source and licence list. It never makes up or AI-generates images.</p>
+  <p class="muted">Write what you want, in plain English. The AI turns it into a list of specific subjects, searches several image sources for each one, and <b>looks at every image before accepting it</b>. Wrong subjects, concert snaps instead of artwork, photos of the moon instead of a front page, and blurry or tiny images are all thrown out, and it searches again. Then you review, export one A4 PDF, and keep the source and licence list separately. It never makes up or AI-generates images.</p>
 
   <section class="panel howto">
     <h2>How to use it</h2>
     <ol>
-      <li><b>Pick a collection</b> and <b>how many pages</b> you want.</li>
-      <li>Pick a <b>look</b> (distressed, halftone…) and <b>mirrored</b> if you're transferring face-down.</li>
-      <li>Tap <b>Build my pack</b> and wait for the bar to fill. Each page appears below as it's found.</li>
-      <li>Scroll through: tap a page to see it big, <b>Next image</b> to swap it, <b>Remove</b> to bin it.</li>
+      <li><b>Write your brief</b> in box 01, e.g. “10 iconic Michael Caine photos, 5 Gorillaz band artworks, the Moon landing newspaper front page”. Or open “start from a collection” and tap <b>Write brief from collection</b>.</li>
+      <li>Tap <b>Plan it</b>. Check the list: every subject and how many of each. Use − / + / ✕ to adjust.</li>
+      <li>Pick a <b>look</b>, and <b>Mirrored</b> if you're transferring face-down, then tap <b>Build</b>. Pages appear in 03 as they pass the AI check.</li>
+      <li>Tap a page to see it big, <b>Find another</b> to swap it, <b>Remove</b> to bin it.</li>
       <li>Tick “I've reviewed…” at the bottom and tap <b>Export A4 PDF</b>.</li>
     </ol>
   </section>
 
   <section class="panel" aria-labelledby="h-build">
-    <h2 id="h-build">01 / Build a pack</h2>
+    <h2 id="h-build">01 / Your brief</h2>
+    <label><span>What do you want? Name subjects and numbers.</span>
+      <textarea id="brief" rows="7" placeholder="e.g.&#10;10 iconic photographs of Michael Caine&#10;5 Gorillaz (the illustrated band characters, not live photos)&#10;3 posters for The Italian Job (1969)&#10;Newspaper front pages from the Moon landing&#10;5 photos of George Best playing for Manchester United"></textarea></label>
+    <details>
+      <summary>Or start from a collection</summary>
+      <div class="grid" style="margin-top:10px">
+        <label><span>Collection</span><select id="collection"></select></label>
+        <label><span>How many</span><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>150</option><option>250</option></select></label>
+      </div>
+      <div class="row"><button class="secondary" id="fillBrief">Write brief from collection</button></div>
+    </details>
+    <div class="row"><button id="planBtn">Plan it</button></div>
+    <div id="plan" class="plan" hidden></div>
+
+    <h2 style="margin-top:22px">02 / Look &amp; build</h2>
     <div class="grid">
-      <label><span>Collection</span><select id="category"></select></label>
-      <label><span>How many pages</span><select id="size"><option>10</option><option selected>25</option><option>50</option><option>100</option><option>150</option><option>250</option></select></label>
       <label><span>Look</span><select id="style">
         <option value="contrast">High contrast</option>
         <option value="distressed" selected>Distressed screen print</option>
@@ -102,26 +120,12 @@ details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);lett
         <option value="mirror" selected>Mirrored (for face-down transfer)</option>
         <option value="negative">Negative</option>
         <option value="mirror-negative">Mirrored + negative</option></select></label>
+      <label><span>Page fit</span><select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page (crop edges)</option></select></label>
     </div>
-    <p id="plan" class="plan"></p>
-    <details>
-      <summary>More options</summary>
-      <div class="grid" style="margin-top:10px">
-        <label><span>Which images</span><select id="license">
-          <option value="all" selected>Any genuine image (licence recorded)</option>
-          <option value="open">Free licences only (public domain + CC BY/BY-SA)</option>
-          <option value="pd">Public domain only</option></select></label>
-        <label><span>Page fit</span><select id="fit"><option value="contain">Fit whole image</option><option value="cover">Fill page (crop)</option></select></label>
-        <label><span>Print resolution</span><select id="dpi"><option value="150" selected>150 dpi (best for big packs)</option><option value="200">200 dpi (sharper, heavier)</option></select></label>
-      </div>
-    </details>
-    <details id="customBox">
-      <summary>Use my own list instead</summary>
-      <label style="margin-top:10px"><span>One subject per line. While this box has text, it replaces the collection above. Start a line with TEXT: for a lettering-only design.</span>
-        <textarea id="custom" placeholder="George Best&#10;Ford Capri&#10;Alien film poster&#10;TEXT: Scroll on"></textarea></label>
-    </details>
+    <label class="check"><input type="checkbox" id="rotate" checked><span style="letter-spacing:0;text-transform:none;font:400 .95rem var(--text);color:var(--chalk)">Turn landscape images sideways so they fill the A4 page</span></label>
+    <p class="muted"><small>Newspaper front pages keep their original colours whatever look you pick. Pages print at 300 dpi when the source image is big enough, otherwise at the source's own resolution (shown on each page).</small></p>
     <div class="row">
-      <button id="start">Build my pack</button>
+      <button id="build" disabled>Build</button>
       <button class="secondary" id="stop" disabled>Stop</button>
       <button class="secondary" id="reset">Clear pack</button>
     </div>
@@ -130,27 +134,23 @@ details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);lett
     <div id="log" aria-live="polite"></div>
   </section>
 
-  <section class="panel" aria-labelledby="h-own">
-    <h2 id="h-own">02 / Add your own images</h2>
-    <p class="muted">Licensed artwork, album covers or MCI originals from your phone. Files stay on this device.</p>
-    <input type="file" id="upload" accept="image/*" multiple>
-    <div class="row"><button class="secondary" id="apply">Re-apply current treatment to all pages</button></div>
-  </section>
-
   <section class="panel" aria-labelledby="h-review">
     <h2 id="h-review">03 / Review &amp; remove</h2>
-    <p class="muted">Search results are candidates, not verified identities. Tap a preview to enlarge it. Use <b>Next</b> to try another genuine image, and <b>Remove</b> to drop a page.</p>
+    <p class="muted">Each page shows why the AI accepted it, where it came from and its licence. The AI confirms people from the image's caption and source plus what's visible (kit, setting, era). It does not recognise faces, so give people a quick look. Tap a page to enlarge it.</p>
     <div class="row"><button class="secondary" id="dropoff">Remove unticked pages</button></div>
     <div id="cards"></div>
+    <p class="muted" style="margin-top:14px">Add your own images (licensed artwork, MCI originals). Files stay on this device.</p>
+    <input type="file" id="upload" accept="image/*" multiple>
+    <div class="row"><button class="secondary" id="apply">Re-apply look to all pages</button></div>
   </section>
 
-  <section class="panel" aria-labelledby="h-reg">
+<section class="panel" aria-labelledby="h-reg">
     <h2 id="h-reg">04 / Source &amp; licence registers</h2>
     <p class="muted">Every export saves its register on this device, separately from the PDF. Download the CSV or JSON and keep it with the print file.</p>
     <ul class="hist" id="hist"></ul>
   </section>
 
-  <p class="muted"><small>Images come from Wikipedia and Wikimedia Commons. A licence record is not permission to sell: CC BY / BY-SA needs attribution, and non-free images, logos and posters usually need the rights holder's permission for commercial use. No AI-generated images are used.</small></p>
+  <p class="muted"><small>Images come from Wikipedia, Wikimedia Commons, Openverse, the Library of Congress and web image search. Web images have unknown licences and are flagged for rights clearance. A licence record is not permission to sell: CC BY / BY-SA needs attribution, and non-free images, logos and posters usually need the rights holder's permission for commercial use. No AI-generated images are used.</small></p>
 </main>
 
 <section class="sticky" id="exportbar" hidden>
@@ -166,6 +166,8 @@ details{margin-top:10px}summary{cursor:pointer;font:700 .95rem var(--label);lett
 
 <dialog id="viewer"><img alt="Full page preview"><div class="row"><span id="vtitle"></span><button class="secondary" id="vclose">Close</button></div></dialog>
 
+<script>window.MCI_TF_API = window.MCI_TF_API || "";</script>
+<script src="config.js" onerror="void 0"></script>
 <script src="catalog.js"></script>
 <script src="app.js"></script>
 </body>

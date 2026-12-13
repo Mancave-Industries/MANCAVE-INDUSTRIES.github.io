@@ -1,10 +1,7 @@
 # MCI Transfer Factory
 
-`/transfer-factory/`: batch builder for A4 image-transfer prints. Plain HTML/JS, no build step.
+Static page (no build): `index.html`, `app.js`, `catalog.js` (starter collections) and `config.js` (API address).
+The AI search and checking run on the Worker in `workers/transfer-factory/` (see its README for setup).
 
-- `index.html`: page and styles
-- `catalog.js`: subject lists per collection (edit freely; `TEXT:` lines are MCI typography)
-- `app.js`: search (Wikimedia Commons, plus English Wikipedia lead images under the non-free policy), treatments, review, PDF export and the source register
-
-Registers are kept in the browser's localStorage, separately from the PDF, and can be downloaded as CSV or JSON.
-Server-side fallback: `../workers/transfer-factory-proxy/` (set `window.MCI_TF_PROXY` once deployed).
+Flow: brief, then plan (Claude), then find and check every image (Claude vision, multi-source), then review, then an
+A4 PDF (up to 300 dpi, image placed at print size) plus a separate CSV/JSON source and licence register.
