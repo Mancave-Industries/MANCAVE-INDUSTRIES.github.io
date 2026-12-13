@@ -1143,21 +1143,20 @@ img,video{-webkit-user-drag:none;user-drag:none;-webkit-touch-callout:none;-webk
   function open(g,i){cur=g;idx=i;var art=document.getElementById('art');uv=!!(art&&art.classList.contains('uv-on')&&g[i].uv);show();lb.showModal();
     try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path:'zoom-'+(g[i].t||'pic').toLowerCase().replace(/[^a-z0-9]+/g,'-'),title:'Zoom: '+g[i].t,event:true});}catch(x){}}
   function step(d){idx=(idx+d+cur.length)%cur.length;show();}
-  function wire(sel,useBtn){
+  function wire(sel){
     document.querySelectorAll(sel).forEach(function(grid){
       var g=[];
-      grid.querySelectorAll(useBtn?'.flip':'img').forEach(function(el){
-        var img=useBtn?el.querySelector('img:not(.uv)'):el;if(!img||img.classList.contains('uv'))return;
-        var i=g.length;g.push(item(img,el));
-        if(useBtn){var z=document.createElement('button');z.type='button';z.className='zoom';z.setAttribute('aria-label','See it bigger');z.innerHTML=ZI;
-          z.addEventListener('click',function(e){e.stopPropagation();open(g,i);});el.parentNode.insertBefore(z,el);}
-        else{img.classList.add('zoomable');img.addEventListener('click',function(){open(g,i);});}
+      grid.querySelectorAll('img:not(.uv)').forEach(function(img){
+        var i=g.length,fl=img.closest('.flip'),hit=fl||img;g.push(item(img,fl||img));
+        img.classList.add('zoomable');if(fl)fl.classList.add('zoomable');
+        hit.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();open(g,i);},true);
       });
       groups.push(g);
     });
   }
-  wire('#mg-grid,#glass-grid,.gallery,.wall',false);
-  wire('.art-grid',true);
+  wire('#mg-grid,#glass-grid,.gallery,.wall,.newart,.strip');
+  document.querySelectorAll('.art-grid').forEach(function(x){x.classList.add('lb-art');});
+  wire('.lb-art');
   uvb.addEventListener('click',function(){uv=!uv;show();});
   lb.querySelector('.lb-x').addEventListener('click',function(){lb.close();});
   lb.querySelector('.lb-prev').addEventListener('click',function(){step(-1);});
