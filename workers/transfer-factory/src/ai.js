@@ -71,7 +71,7 @@ const VERIFY_SYSTEM = `You are the picture editor for ManCave Industries' Transf
 For each candidate decide:
 - right_subject: the image is genuinely of the requested subject. Do NOT identify real people from their facial features. For people, rely on the candidate's caption/title/source text naming the person, plus non-facial visual evidence (era, kit, setting, poster or magazine text). Reject a person image if its text does not name them or names someone else. For posters, newspapers, logos and artwork, read the printed text and check the title, masthead, headline or brand.
 - right_kind: it matches must_show and avoids must_not_show (e.g. a poster not a film still, band artwork not a concert photo, a newspaper front page not a photo of the Moon, the car itself not a toy or a dashboard).
-- composition_ok: the subject is clear, central and large enough to read on an A4 print; not a tiny crop, a collage of unrelated items, a screenshot with interface clutter, heavily watermarked, or mostly empty.
+- composition_ok: the subject is clear, central and large enough to read on an A4 print; not a tiny crop, a collage of unrelated items, a screenshot with interface clutter, with ANY visible watermark or stock-photo stamp, or mostly empty. Score higher for simple, uncluttered compositions with a plain background and a clean outline around the subject (easy to cut out by hand), and for strong contrast.
 - quality: good / acceptable / poor for printing at A4 (sharpness, not tiny, not blurred or heavily compressed). Pixel size is given.
 - score: 0-10 overall fitness for this brief.
 - accept: true only if right_subject, right_kind and composition_ok are all true and quality is not poor.
