@@ -297,6 +297,7 @@ function removeEntry(e) {
   if (e.thumbUrl) URL.revokeObjectURL(e.thumbUrl); if (e.pageUrl) URL.revokeObjectURL(e.pageUrl);
   document.getElementById('c' + e.id)?.remove(); $('review').checked = false; count();
 }
+const haveThumbs = it => entries.filter(x => x.cand?.thumb && x.item && x.item.subject === it.subject && x.item.category === it.category).map(x => x.cand.thumb).slice(-6);
 const usedUrls = () => entries.flatMap(x => [x.cand?.src, ...(x.rejectedUrls || [])]).filter(Boolean);
 $('cards').addEventListener('click', async ev => {
   const btn = ev.target.closest('[data-act]'); if (!btn) return;
@@ -311,7 +312,7 @@ $('cards').addEventListener('click', async ev => {
   } else if (act === 'next') {
     btn.disabled = true; btn.textContent = 'Searching + checking…';
     try {
-      const r = await call('/find', { item: e.item, want: 1, exclude: usedUrls() });
+      const r = await call('/find', { item: e.item, want: 1, exclude: usedUrls(), have: haveThumbs(e.item) });
       if (!r.accepted.length) status(`No other image of ${e.name} passed the AI check (${r.rejected.length} rejected).`, 'warn');
       else { e.rejectedUrls = [...(e.rejectedUrls || []), e.cand.src]; e.cand = r.accepted[0]; await render(e); e.error = null; e.selected = true; status(`${e.name}: swapped.`, 'ok'); }
     } catch (err) { status(`${e.name}: ${err.message}`, 'err'); }
@@ -347,7 +348,7 @@ async function runBuild() {
         } else {
           let rounds = 0;
           while (need > 0 && rounds++ < 4 && !stopFlag) {
-            const r = await call('/find', { item: it, want: Math.min(need, 8), exclude: usedUrls() });
+            const r = await call('/find', { item: it, want: Math.min(need, 8), exclude: usedUrls(), have: haveThumbs(it) });
             rejectedTotal += r.rejected.length;
             r.rejected.slice(0, 5).forEach(x => log(`✗ ${it.subject}: rejected “${String(x.title).slice(0, 60)}” (${x.source}): ${x.reason}`, 'muted'));
             if (r.errors?.length) log(`${it.subject}: some sources failed (${r.errors.join('; ')})`, 'warn');

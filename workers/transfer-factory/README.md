@@ -34,5 +34,5 @@ these as **Secrets**:
 Finally, put the Worker URL in `transfer-factory/config.js`:
 
 ```
-window.MCI_TF_API = "https://mci-transfer-factory-api.<your-subdomain>.workers.dev";
+window.MCI_TF_API = "https://mci-transfer-factory-api.mancaveman.workers.dev";
 ```

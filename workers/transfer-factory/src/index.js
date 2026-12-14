@@ -10,7 +10,7 @@ const UA = 'MCI-TransferFactory/2.0 (https://mancaveindustries.store/transfer-fa
 const BATCH = 8;           // candidates per AI check
 const MAX_ROUNDS = 4;      // AI check rounds per request
 const MAX_STEPS = 10;      // search + check steps per request
-const MIN_SIDE = 500;      // smallest long side accepted for printing (px), when known
+const MIN_SIDE = 900;      // smallest long side accepted for printing (px), when known
 
 function corsHeaders(req, env) {
   const h = new Headers({ 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-mci-code, x-mci-token', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' });
@@ -52,7 +52,7 @@ async function gather(env, item, queries, seen, errors) {
   return out;
 }
 
-async function find(env, origin, item, want, exclude) {
+async function find(env, origin, item, want, exclude, have = []) {
   const seen = new Set(exclude || []), accepted = [], rejected = [], errors = [];
   let queries = [...(item.queries || [item.subject])], tried = [], pool = [], round = 0, steps = 0, asked = 0;
   while (accepted.length < want && round < MAX_ROUNDS && steps++ < MAX_STEPS) {
@@ -70,10 +70,11 @@ async function find(env, origin, item, want, exclude) {
     }
     round++;
     const batch = pool.splice(0, BATCH);
-    const verdicts = await verifyCandidates(env, item, batch);
+    const verdicts = await verifyCandidates(env, item, batch, [...have, ...accepted.map(a => a.thumb)].filter(Boolean));
     for (const v of verdicts) {
       const c = batch[v.index]; if (!c) continue;
       const rec = { title: c.title, source: c.source, page: c.page, thumb: c.thumb, reason: v.reason, score: v.score };
+      if (v.duplicate) { v.accept = false; rec.reason = 'Duplicate: ' + rec.reason; }
       if (v.accept) accepted.push({ ...c, verdict: v }); else rejected.push(rec);
     }
   }
@@ -119,7 +120,7 @@ export default {
       if (path === '/find') {
         const item = body.item; if (!item?.subject) return fail(req, env, 400, 'Missing item.');
         const want = Math.max(1, Math.min(8, +body.want || 1));
-        return json(req, env, await find(env, url.origin, item, want, body.exclude));
+        return json(req, env, await find(env, url.origin, item, want, body.exclude, Array.isArray(body.have) ? body.have.slice(0, 6) : []));
       }
       return fail(req, env, 404, 'Not found');
     } catch (e) {

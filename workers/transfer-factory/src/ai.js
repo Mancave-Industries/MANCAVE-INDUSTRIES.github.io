@@ -51,13 +51,14 @@ const VERIFY_SCHEMA = {
       type: 'array',
       items: {
         type: 'object', additionalProperties: false,
-        required: ['index', 'accept', 'right_subject', 'right_kind', 'composition_ok', 'quality', 'score', 'reason'],
+        required: ['index', 'accept', 'right_subject', 'right_kind', 'composition_ok', 'duplicate', 'quality', 'score', 'reason'],
         properties: {
           index: { type: 'integer' },
           accept: { type: 'boolean' },
           right_subject: { type: 'boolean' },
           right_kind: { type: 'boolean' },
           composition_ok: { type: 'boolean' },
+          duplicate: { type: 'boolean' },
           quality: { type: 'string', enum: ['good', 'acceptable', 'poor'] },
           score: { type: 'integer' },
           reason: { type: 'string' }
@@ -69,6 +70,7 @@ const VERIFY_SCHEMA = {
 
 const VERIFY_SYSTEM = `You are the picture editor for ManCave Industries' Transfer Factory. For one requested subject you check candidate images found by search engines, and reject anything that is not exactly right, however highly it was ranked.
 For each candidate decide:
+- duplicate: true if it is the same picture (same photograph, same poster artwork, same front page) as one of the ALREADY CHOSEN images or as an earlier candidate in this batch, even if cropped, resized, recoloured or a different scan. A duplicate is never accepted; of two copies, accept only the better one.
 - right_subject: the image is genuinely of the requested subject. Do NOT identify real people from their facial features. For people, rely on the candidate's caption/title/source text naming the person, plus non-facial visual evidence (era, kit, setting, poster or magazine text). Reject a person image if its text does not name them or names someone else. For posters, newspapers, logos and artwork, read the printed text and check the title, masthead, headline or brand.
 - right_kind: it matches must_show and avoids must_not_show (e.g. a poster not a film still, band artwork not a concert photo, a newspaper front page not a photo of the Moon, the car itself not a toy or a dashboard).
 - composition_ok: the subject is clear, central and large enough to read on an A4 print; not a tiny crop, a collage of unrelated items, a screenshot with interface clutter, with ANY visible watermark or stock-photo stamp, or mostly empty. Score higher for simple, uncluttered compositions with a plain background and a clean outline around the subject (easy to cut out by hand), and for strong contrast.
@@ -108,14 +110,15 @@ export async function planBrief(env, brief) {
 
 // candidates: [{title, context, source, width, height, thumb}] (max ~8). Images go by URL; any
 // that Claude can't fetch are retried one at a time so one bad link doesn't sink the batch.
-export async function verifyCandidates(env, item, candidates) {
+export async function verifyCandidates(env, item, candidates, chosen = []) {
   const header = { type: 'text', text:
     `Requested subject: ${item.subject}\nCategory: ${item.category}\nmust_show: ${item.must_show}\nmust_not_show: ${item.must_not_show}\n\nCandidates follow. Each image is preceded by its index and metadata.` };
   const blocks = c => [
     { type: 'text', text: `Candidate ${c._i}: title "${c.title}". Source: ${c.source}. Size: ${c.width || '?'}x${c.height || '?'} px. Caption/context: ${c.context || 'none'}` },
     { type: 'image', source: { type: 'url', url: c.thumb } }
   ];
-  const run = list => structured(env, { system: VERIFY_SYSTEM, schema: VERIFY_SCHEMA, effort: 'low', content: [header, ...list.flatMap(blocks)] });
+  const prior = chosen.slice(0, 6).flatMap((u, k) => [{ type: 'text', text: `ALREADY CHOSEN image ${k + 1} (for duplicate checking only, do not score it):` }, { type: 'image', source: { type: 'url', url: u } }]);
+  const run = (list, withPrior = true) => structured(env, { system: VERIFY_SYSTEM, schema: VERIFY_SCHEMA, effort: 'low', content: [header, ...(withPrior ? prior : []), ...list.flatMap(blocks)] });
   const indexed = candidates.map((c, i) => ({ ...c, _i: i }));
   try {
     return (await run(indexed)).results;
@@ -123,8 +126,8 @@ export async function verifyCandidates(env, item, candidates) {
     if (!(e instanceof Anthropic.BadRequestError)) throw e;
     const out = [];
     for (const c of indexed) {
-      try { out.push(...(await run([c])).results); }
-      catch (e2) { out.push({ index: c._i, accept: false, right_subject: false, right_kind: false, composition_ok: false, quality: 'poor', score: 0, reason: 'The image could not be opened for checking.' }); }
+      try { out.push(...(await run([c], false)).results); }
+      catch (e2) { out.push({ index: c._i, accept: false, right_subject: false, right_kind: false, composition_ok: false, duplicate: false, quality: 'poor', score: 0, reason: 'The image could not be opened for checking.' }); }
     }
     return out;
   }

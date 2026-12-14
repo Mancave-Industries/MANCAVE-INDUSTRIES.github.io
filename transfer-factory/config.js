@@ -1,1 +1,1 @@
-window.MCI_TF_API = "";
+window.MCI_TF_API = "https://mci-transfer-factory-api.mancaveman.workers.dev";
