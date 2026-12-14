@@ -300,7 +300,8 @@ function removeEntry(e) {
   document.getElementById('c' + e.id)?.remove(); $('review').checked = false; count();
 }
 const haveThumbs = it => entries.filter(x => x.cand?.thumb && x.item && x.item.subject === it.subject && x.item.category === it.category).map(x => x.cand.thumb).slice(-6);
-const usedUrls = () => entries.flatMap(x => [x.cand?.src, ...(x.rejectedUrls || [])]).filter(Boolean);
+const failedUrls = new Set(); // accepted images that would not download: never offer them again
+const usedUrls = () => [...entries.flatMap(x => [x.cand?.src, ...(x.rejectedUrls || [])]), ...failedUrls].filter(Boolean);
 $('cards').addEventListener('click', async ev => {
   const btn = ev.target.closest('[data-act]'); if (!btn) return;
   const e = entries.find(x => x.id === +btn.closest('.card').dataset.id); if (!e) return;
@@ -356,9 +357,9 @@ async function runBuild() {
             if (r.errors?.length) log(`${it.subject}: some sources failed (${r.errors.join('; ')})`, 'warn');
             for (const cand of r.accepted) {
               try { await addPage({ name: it.subject, cand, item: it, category: it.category }); made++; need--; upd(it.subject); }
-              catch (err) { log(`${it.subject}: an accepted image could not be drawn: ${err.message}`, 'warn'); }
+              catch (err) { failedUrls.add(cand.src); log(`${it.subject}: an accepted image could not be drawn (${err.message}); trying another`, 'warn'); }
             }
-            if (!r.accepted.length) break;
+            if (!r.accepted.length) break; // nothing passed: further rounds would repeat the same search
           }
           if (need > 0) { short.push(`${it.subject} (${it.count - need}/${it.count})`); log(`✗ ${it.subject}: only ${it.count - need} of ${it.count} passed the AI check.`, 'err'); }
         }
