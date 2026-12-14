@@ -84,11 +84,11 @@ function client(env) {
 }
 
 async function structured(env, { system, content, schema, effort, maxTokens = 16000 }) {
-  const res = await client(env).beta.messages.create({
+  const res = await client(env).beta.messages.stream({
     model: MODEL, max_tokens: maxTokens, betas: BETAS, fallbacks: 'default',
     system, output_config: { effort, format: { type: 'json_schema', schema } },
     messages: [{ role: 'user', content }]
-  });
+  }).finalMessage();
   if (res.stop_reason === 'refusal') throw new Error('The AI declined to assess this request.');
   if (res.stop_reason === 'max_tokens') throw new Error('The AI response was cut off; try a shorter brief.');
   const text = res.content.filter(b => b.type === 'text').map(b => b.text).join('');

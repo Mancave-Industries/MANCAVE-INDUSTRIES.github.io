@@ -13,7 +13,7 @@ const MAX_STEPS = 10;      // search + check steps per request
 const MIN_SIDE = 500;      // smallest long side accepted for printing (px), when known
 
 function corsHeaders(req, env) {
-  const h = new Headers({ 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-mci-code', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' });
+  const h = new Headers({ 'Vary': 'Origin', 'Access-Control-Allow-Headers': 'content-type, x-mci-code, x-mci-token', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS' });
   const o = req.headers.get('Origin');
   const allowed = String(env.ALLOWED_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean);
   if (o && (allowed.includes(o) || /^http:\/\/localhost(:\d+)?$/.test(o))) h.set('Access-Control-Allow-Origin', o);
@@ -106,7 +106,7 @@ export default {
     if (req.method !== 'POST') return fail(req, env, 404, 'Not found');
     if (!env.ACCESS_CODE) return fail(req, env, 503, 'The server has no ACCESS_CODE set, so it is locked.');
     if (!env.ANTHROPIC_API_KEY) return fail(req, env, 503, 'The server has no ANTHROPIC_API_KEY set, so images cannot be checked.');
-    if (req.headers.get('x-mci-code') !== env.ACCESS_CODE) return fail(req, env, 401, 'Wrong or missing access code.');
+    if ((req.headers.get('x-mci-code') || req.headers.get('x-mci-token')) !== env.ACCESS_CODE) return fail(req, env, 401, 'Wrong or missing access code.');
     let body;
     try { body = await req.json(); } catch { return fail(req, env, 400, 'Request body must be JSON'); }
     try {
@@ -124,7 +124,7 @@ export default {
       return fail(req, env, 404, 'Not found');
     } catch (e) {
       const status = e.status && e.status >= 400 && e.status < 600 ? (e.status === 401 ? 502 : e.status) : 500;
-      const msg = e.status === 401 ? 'The Anthropic API key on the server was rejected.' : e.status === 429 ? 'The AI service is rate-limiting; wait a minute and retry.' : e.message;
+      const msg = e.status === 401 ? 'The Anthropic API key on the server was rejected (' + String(e.message).slice(0, 200) + ')' : e.status === 429 ? 'The AI service is rate-limiting; wait a minute and retry.' : e.message;
       return fail(req, env, status, msg);
     }
   }
