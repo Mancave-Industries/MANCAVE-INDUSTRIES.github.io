@@ -56,9 +56,11 @@ async function call(path, body, tries = 3) {
       throw new UserError('Could not reach the MCI image server. Check your connection and try again.');
     }
     if (r.status === 401) { accessCode(true); if (attempt < tries) continue; throw new UserError('The access code was not accepted.'); }
-    let data = {}; try { data = await r.json(); } catch (_) {}
-    if ((r.status === 429 || r.status >= 500) && r.status !== 503 && attempt < tries) { log(`Server busy (${data.error || 'HTTP ' + r.status}); retrying…`, 'warn'); await new Promise(r => setTimeout(r, 4000 * attempt)); continue; }
-    if (!r.ok) throw new UserError(data.error || `The server returned HTTP ${r.status}`);
+    let data = {}; try { data = await r.json(); } catch (_) { if (r.ok) data = { error: 'The connection dropped before the server finished. Try again.', status: 502 }; }
+    const st = r.ok && data.error ? (data.status || 500) : r.status; // long jobs report errors inside a 200 response
+    if (st === 401) throw new UserError(data.error || 'The server rejected the request.');
+    if ((st === 429 || st >= 500) && st !== 503 && attempt < tries) { log(`Server busy (${data.error || 'HTTP ' + r.status}); retrying…`, 'warn'); await new Promise(r => setTimeout(r, 4000 * attempt)); continue; }
+    if (!r.ok || data.error) throw new UserError(data.error || `The server returned HTTP ${r.status}`);
     return data;
   }
 }

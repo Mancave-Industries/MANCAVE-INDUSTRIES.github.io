@@ -98,7 +98,7 @@ async function proxyImage(req, env, url) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const path = url.pathname.replace(/^\/transfer-factory-api/, '');
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: corsHeaders(req, env) });
@@ -110,23 +110,34 @@ export default {
     if ((req.headers.get('x-mci-code') || req.headers.get('x-mci-token')) !== env.ACCESS_CODE) return fail(req, env, 401, 'Wrong or missing access code.');
     let body;
     try { body = await req.json(); } catch { return fail(req, env, 400, 'Request body must be JSON'); }
-    try {
-      if (path === '/plan') {
-        const brief = String(body.brief || '').trim();
-        if (!brief) return fail(req, env, 400, 'The brief is empty.');
-        if (brief.length > 20000) return fail(req, env, 400, 'The brief is too long (20,000 characters max).');
-        return json(req, env, await planBrief(env, brief));
+    // Long AI jobs: answer at once and keep the connection busy with spaces (JSON ignores leading
+    // whitespace), so phones that drop quiet connections after ~60 s keep waiting.
+    let job;
+    if (path === '/plan') {
+      const brief = String(body.brief || '').trim();
+      if (!brief) return fail(req, env, 400, 'The brief is empty.');
+      if (brief.length > 20000) return fail(req, env, 400, 'The brief is too long (20,000 characters max).');
+      job = () => planBrief(env, brief);
+    } else if (path === '/find') {
+      const item = body.item; if (!item?.subject) return fail(req, env, 400, 'Missing item.');
+      const want = Math.max(1, Math.min(8, +body.want || 1));
+      job = () => find(env, url.origin, item, want, body.exclude, Array.isArray(body.have) ? body.have.slice(0, 6) : []);
+    } else return fail(req, env, 404, 'Not found');
+    const { readable, writable } = new TransformStream(), w = writable.getWriter(), enc = new TextEncoder();
+    const h = corsHeaders(req, env); h.set('content-type', 'application/json'); h.set('cache-control', 'no-store');
+        const work = (async () => {
+      await w.write(enc.encode(' '));
+      const beat = setInterval(() => w.write(enc.encode(' ')).catch(() => {}), 5000);
+      let out;
+      try { out = await job(); }
+      catch (e) {
+        const msg = e.status === 401 ? 'The Anthropic API key on the server was rejected (' + String(e.message).slice(0, 200) + ')' : e.status === 429 ? 'The AI service is rate-limiting; wait a minute and retry.' : e.message;
+        out = { error: msg, status: e.status || 500 };
       }
-      if (path === '/find') {
-        const item = body.item; if (!item?.subject) return fail(req, env, 400, 'Missing item.');
-        const want = Math.max(1, Math.min(8, +body.want || 1));
-        return json(req, env, await find(env, url.origin, item, want, body.exclude, Array.isArray(body.have) ? body.have.slice(0, 6) : []));
-      }
-      return fail(req, env, 404, 'Not found');
-    } catch (e) {
-      const status = e.status && e.status >= 400 && e.status < 600 ? (e.status === 401 ? 502 : e.status) : 500;
-      const msg = e.status === 401 ? 'The Anthropic API key on the server was rejected (' + String(e.message).slice(0, 200) + ')' : e.status === 429 ? 'The AI service is rate-limiting; wait a minute and retry.' : e.message;
-      return fail(req, env, status, msg);
-    }
+      clearInterval(beat);
+      await w.write(enc.encode(JSON.stringify(out))); await w.close();
+    })();
+    if (ctx?.waitUntil) ctx.waitUntil(work);
+    return new Response(readable, { status: 200, headers: h });
   }
 };
